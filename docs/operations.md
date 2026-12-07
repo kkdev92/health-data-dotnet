@@ -1,6 +1,6 @@
 # Operations
 
-The 25 operations this SDK exposes from Google Health API `v4`, Discovery revision `20261113`.
+The 25 operations this SDK exposes from Google Health API `v4`, Discovery revision `20261203`.
 
 This table is maintained by hand from the committed snapshot. The descriptors it describes are
 generated — they are available at runtime on `HealthDataGeneratedOperations`, and those cannot
@@ -134,7 +134,8 @@ Things worth knowing, each verified against Discovery rather than a guide:
   its response returns a next page token like any other list.
 - `DailyRollUp` pages the same way, inside the request body, and gets an `EnumerateAsync` helper
   too. Its response has declared a next page token since revision `20261002`; before then it
-  declared none and there was no helper. The per-method reference does not show the token yet.
+  declared none and there was no helper. The per-method reference has shown it since it was
+  updated on 2026-12-03.
 
 ## `client.Users.PairedDevices`
 

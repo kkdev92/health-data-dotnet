@@ -1,12 +1,12 @@
 {
   "api": "Google Health API",
   "version": "v4",
-  "revision": "20261113",
+  "revision": "20261203",
   "title": "Google Health API",
   "source": "https://health.googleapis.com/$discovery/rest?version=v4",
   "rootUrl": "https://health.googleapis.com/",
-  "sha256": "349d018b12c8cb8b2e0c4ae8134329bfc24e259196a37e706341434c3de55512",
-  "byteLength": 312359,
+  "sha256": "ba39d91cde6a85a3c5b8d2b5a456aee902b712625cf23af52536c1df59722440",
+  "byteLength": 324068,
   "retrievedAtUtc": "2026-08-09T00:00:00Z",
   "canonicalized": true,
   "notes": [

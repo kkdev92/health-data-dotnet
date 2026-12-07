@@ -45,14 +45,14 @@ enforced by tests:
 ### Known documentation conflicts
 
 This table is canonical; other documents point here rather than restating it. Verified
-2026-08-10 against Discovery revision `20260805`; the scopes row re-verified 2026-11-14 against
-revision `20261113`.
+2026-08-10 against Discovery revision `20260805`; the scopes row re-verified 2026-12-07 against
+revision `20261203`.
 
 | Topic | Google's sources disagree | Resolution | Detail |
 |---|---|---|---|
 | Subscriber `create` / `patch` response | Webhooks guide shows a `Subscriber`; Discovery and the method reference say `Operation` | `Operation` | [operations.md](operations.md#clientprojectssubscribers) |
 | Endpoint verification success status | Guide allows `200` or `201`; method reference requires `201` | `201`, the stricter | [webhooks.md](webhooks.md#endpoint-verification) |
-| Which scopes an operation accepts | No Google source lists them all: `nutrition.readonly` has never been in Discovery but is on the reference page of every read operation; the three Women's Health `.readonly` scopes are in Discovery and, since 2026-10-01, on the reference pages, but not in the Scopes guide. The gaps have run the other way too — the reference pages left out scopes Discovery declared for over a month, and the `users.getIdentity` page did not list the ten scopes Discovery added to it at revision `20261030` until it was updated on 2026-11-23 | The union of Discovery and the per-method reference; a scope no source documents any more is dropped (`location.writeonly`) | [authentication.md](authentication.md#scopes) |
+| Which scopes an operation accepts | No Google source lists them all: `nutrition.readonly` has never been in Discovery but is on the reference page of every read operation; two of the three Women's Health `.readonly` scopes are in Discovery and, since 2026-10-01, on the reference pages, but not in the Scopes guide, which has listed the third, `mindfulness.readonly`, since the release notes of 2026-12-03. The gaps have run the other way too — the reference pages left out scopes Discovery declared for over a month, and the `users.getIdentity` page did not list the ten scopes Discovery added to it at revision `20261030` until it was updated on 2026-11-23 | The union of Discovery and the per-method reference; a scope no source documents any more is dropped (`location.writeonly`) | [authentication.md](authentication.md#scopes) |
 
 Each is pinned by a test, so a future contract refresh that silently changes one of them fails the
 build rather than changing behaviour.

@@ -294,12 +294,13 @@ var tokens = await oauth.ExchangeCodeAsync(code, pkce, cancellationToken);
 
 Scopes come from the Discovery document plus the per-method reference pages, because **no single
 Google source lists them all.** All three were compared on 2026-08-12, every row again on
-2026-11-14 against revision `20261113`, and the `users.getIdentity` row on 2026-11-26:
+2026-12-07 against revision `20261203`:
 
 | Scope | Discovery | Per-method pages | Scopes guide |
 |---|---|---|---|
 | `googlehealth.nutrition.readonly` | ❌ no operation declares it | ✅ 6 read operations | ✅ listed |
-| `googlehealth.logged_symptoms.readonly` · `mindfulness.readonly` · `reproductive_health.readonly` | ✅ added at revision `20260909`, on every data point read and `users.getIdentity` | ✅ the same operations, since the pages were updated on 2026-10-01 | ❌ not listed |
+| `googlehealth.logged_symptoms.readonly` · `reproductive_health.readonly` | ✅ added at revision `20260909`, on every data point read and `users.getIdentity` | ✅ the same operations, since the pages were updated on 2026-10-01 | ❌ not listed |
+| `googlehealth.mindfulness.readonly` | ✅ added at revision `20260909`, on every data point read and `users.getIdentity` | ✅ the same operations, since the pages were updated on 2026-10-01 | ✅ listed since the release notes of 2026-12-03 |
 | `googlehealth.location.readonly` and the nine `.writeonly` scopes, on `users.getIdentity` | ✅ added at revision `20261030` | ✅ listed since the page was updated on 2026-11-23 | ✅ listed |
 | `cloud-platform` | ✅ project administration | ✅ | ❌ (not an end-user scope) |
 

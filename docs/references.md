@@ -20,6 +20,7 @@ The ranking that decides which one wins when they disagree is in
 | Setup and consent | <https://developers.google.com/health/setup> |
 | Error catalogue | <https://developers.google.com/health/reference/rest/v4/errors> |
 | Webhooks | <https://developers.google.com/health/webhooks> |
+| Notifications | <https://developers.google.com/health/notifications> |
 | Rate limits | <https://developers.google.com/health/rate-limits> |
 | Release notes | <https://developers.google.com/health/release-notes> |
 | Developer and user data policy | <https://developers.google.com/health/policies/health-api-developer-user-data-policy> |
@@ -29,7 +30,7 @@ specification file was derived from them:
 
 | Spec file | Derived from | Verified |
 |---|---|---|
-| `spec/v4/discovery.json` | The Discovery endpoint | Revision `20261113`, SHA-256 recorded in `metadata.json` |
+| `spec/v4/discovery.json` | The Discovery endpoint | Revision `20261203`, SHA-256 recorded in `metadata.json` |
 | `spec/v4/data-types.json` | The Data types page | 2026-08-09 |
 | `spec/v4/errors.json` | The error catalogue | 2026-08-09 |
 

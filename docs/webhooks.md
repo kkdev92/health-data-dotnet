@@ -149,7 +149,7 @@ follows it for you, this one is yours.
 ```csharp
 // This endpoint is on the public internet and anyone can post to it, so how much arrives is the
 // sender's choice rather than yours. A delivery is up to 99 notifications, each up to about a
-// kilobyte in the guide's examples; this is a ceiling, not an expectation. Keep it well above any
+// kilobyte in Google's examples; this is a ceiling, not an expectation. Keep it well above any
 // real delivery: a 413 is one of the 4xx responses Google discards a batch on, without a retry.
 const int MaximumBodyBytes = 1024 * 1024;
 
@@ -173,7 +173,7 @@ app.MapPost("/google-health/webhook", async (HttpRequest request, HealthDataWebh
         // Capture, then acknowledge — not the other way round. The 204 is what stops Google
         // retrying, and it acknowledges every notification in the request at once, so anything
         // lost before it is sent is lost for good. This must stay one small durable write for the
-        // whole batch: the guide requires a prompt 204, and a slow handler is retried, which means
+        // whole batch: Google requires a prompt 204, and a slow handler is retried, which means
         // the same notifications arrive twice. The processing happens off this thread.
         await queue.EnqueueAsync(result.Notifications, ct);
     }
@@ -310,9 +310,9 @@ showed a lone notification as a bare object; that is still read, as a batch of o
 is surfaced as a string rather than an enum, for the same reason wire enums are open elsewhere: a
 value added later must not break an existing receiver ([ADR-0005](adr/0005-open-enums.md)).
 
-`recordId` identifies the record that changed. The guide shows it for identifiable data such as a
-sleep session and not for time-series data such as steps, and does not describe it further, so
-treat it as optional.
+`recordId` identifies the record that changed. Google's examples show it for identifiable data
+such as a sleep session and not for time-series data such as steps, and Google does not describe
+it further, so treat it as optional.
 
 A notification says only *that* something changed and *when*. Read the data back through the API;
 the notification carries no measurements.
@@ -321,8 +321,10 @@ the notification carries no measurements.
 
 **Delivery is at-least-once.** Everything below is Google's documented behaviour, not this SDK's,
 and none of it can be changed from the receiving side — so the receiver has to be built for it.
+The 24-hour retention is in Google's Webhooks guide; the batching, the duplicates and what each
+response leads to are on its Notifications page.
 
-| Behaviour | What Google's guide says |
+| Behaviour | What Google documents |
 |---|---|
 | Duplicates | Retries can cause the same notification to be delivered more than once |
 | Acknowledged | Any status below `400`, such as `200`, `202` or `204` |
