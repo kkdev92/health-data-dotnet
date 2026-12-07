@@ -57,7 +57,7 @@ Only the parent needs rebuilding. A name inside a request **body** is fine as it
 
 The rule is not one you can derive. `list` and `create` are the same path and disagree;
 `pairedDevices.list` has the same shape and is accepted; it is not reads against writes, and it is
-not the URL template. Discovery does not state it either: revision `20261113` describes the parent
+not the URL template. Discovery does not state it either: revision `20261203` describes the parent
 of every operation in the table as taking either `me` or the numeric id, which is not what the
 table records. The table has not been measured again since that wording appeared, and `me` works
 either way. So the generator cannot know the rule and no type here encodes it. The sharp end is
@@ -312,8 +312,9 @@ next page token.
 
 `DailyRollUp`'s response has declared that token since Discovery revision `20261002`; before then
 its request accepted a page token with nothing to follow, and it had no helper. The per-method
-reference does not show the token yet, and whether the live service returns one has not been
-checked. If it never does, enumeration returns the one page.
+reference has shown the token since it was updated on 2026-12-03, and Google's release notes of
+2026-12-02 announce the pagination, but whether the live service returns one has not been
+checked here. If it never does, enumeration returns the one page.
 
 Roll-up results are `RollupDataPoint`, a second union with its own `GetKind()` and 21 measurement
 members — a smaller set, because not every measurement aggregates.
@@ -364,7 +365,9 @@ within the ceiling is accepted and the response is unaffected — `308` here ret
 cap can cover. `DailyRollUp` has a floor as well as a ceiling, so when the range needs more windows
 than the cap allows there is no value that satisfies both and the combination cannot be requested
 at all. Widen the window or shorten the range. Both bounds were measured before Discovery declared a
-next page token for `DailyRollUp`, and have not been measured again since.
+next page token for `DailyRollUp`, and have not been measured again since, including after Google's
+release notes of 2026-12-02 announced multi-page `DailyRollUp` results through the page size and
+token, which the floor would rule out.
 
 **`RollUp` and `Rollup` are both correct, and the difference is not a typo here.** Discovery spells
 the methods `rollUp` and `dailyRollUp`, and the schemas `RollupDataPoint` and

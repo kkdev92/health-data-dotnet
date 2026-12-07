@@ -1048,128 +1048,279 @@ static class Kkdev92.HealthData.Models.Exercise+Types
     struct Kkdev92.HealthData.Models.Exercise+Types+ExerciseType
 struct Kkdev92.HealthData.Models.Exercise+Types+ExerciseType
     .ctor(System.String Value)
+    Kkdev92.HealthData.Models.Exercise+Types+ExerciseType Activity { get; }
+    Kkdev92.HealthData.Models.Exercise+Types+ExerciseType Aerobatics { get; }
     Kkdev92.HealthData.Models.Exercise+Types+ExerciseType AerobicWorkout { get; }
+    Kkdev92.HealthData.Models.Exercise+Types+ExerciseType Afrobeats { get; }
+    Kkdev92.HealthData.Models.Exercise+Types+ExerciseType Aikido { get; }
+    Kkdev92.HealthData.Models.Exercise+Types+ExerciseType AquaCycling { get; }
+    Kkdev92.HealthData.Models.Exercise+Types+ExerciseType Aquathlon { get; }
     Kkdev92.HealthData.Models.Exercise+Types+ExerciseType Archery { get; }
     Kkdev92.HealthData.Models.Exercise+Types+ExerciseType AssaultBike { get; }
+    Kkdev92.HealthData.Models.Exercise+Types+ExerciseType AtvRiding { get; }
+    Kkdev92.HealthData.Models.Exercise+Types+ExerciseType AxeThrowing { get; }
+    Kkdev92.HealthData.Models.Exercise+Types+ExerciseType BabyCarrying { get; }
+    Kkdev92.HealthData.Models.Exercise+Types+ExerciseType Bachata { get; }
+    Kkdev92.HealthData.Models.Exercise+Types+ExerciseType BackcountrySkiing { get; }
     Kkdev92.HealthData.Models.Exercise+Types+ExerciseType Backpacking { get; }
     Kkdev92.HealthData.Models.Exercise+Types+ExerciseType Badminton { get; }
     Kkdev92.HealthData.Models.Exercise+Types+ExerciseType Ballet { get; }
     Kkdev92.HealthData.Models.Exercise+Types+ExerciseType BallroomDance { get; }
+    Kkdev92.HealthData.Models.Exercise+Types+ExerciseType Barre3 { get; }
     Kkdev92.HealthData.Models.Exercise+Types+ExerciseType BarreClass { get; }
+    Kkdev92.HealthData.Models.Exercise+Types+ExerciseType Barrys { get; }
     Kkdev92.HealthData.Models.Exercise+Types+ExerciseType Baseball { get; }
     Kkdev92.HealthData.Models.Exercise+Types+ExerciseType Basketball { get; }
+    Kkdev92.HealthData.Models.Exercise+Types+ExerciseType BattleRopes { get; }
+    Kkdev92.HealthData.Models.Exercise+Types+ExerciseType BellyDance { get; }
+    Kkdev92.HealthData.Models.Exercise+Types+ExerciseType Bhangra { get; }
+    Kkdev92.HealthData.Models.Exercise+Types+ExerciseType Biathlon { get; }
+    Kkdev92.HealthData.Models.Exercise+Types+ExerciseType Bikepacking { get; }
     Kkdev92.HealthData.Models.Exercise+Types+ExerciseType Biking { get; }
     Kkdev92.HealthData.Models.Exercise+Types+ExerciseType Billiards { get; }
+    Kkdev92.HealthData.Models.Exercise+Types+ExerciseType BlindFootball { get; }
+    Kkdev92.HealthData.Models.Exercise+Types+ExerciseType Bmx { get; }
+    Kkdev92.HealthData.Models.Exercise+Types+ExerciseType Bobsleigh { get; }
+    Kkdev92.HealthData.Models.Exercise+Types+ExerciseType BocceBall { get; }
+    Kkdev92.HealthData.Models.Exercise+Types+ExerciseType BodyFitTraining { get; }
     Kkdev92.HealthData.Models.Exercise+Types+ExerciseType BodyWeight { get; }
+    Kkdev92.HealthData.Models.Exercise+Types+ExerciseType Bodyboarding { get; }
+    Kkdev92.HealthData.Models.Exercise+Types+ExerciseType BollywoodDance { get; }
+    Kkdev92.HealthData.Models.Exercise+Types+ExerciseType Bollyx { get; }
     Kkdev92.HealthData.Models.Exercise+Types+ExerciseType Bootcamp { get; }
+    Kkdev92.HealthData.Models.Exercise+Types+ExerciseType Bouldering { get; }
+    Kkdev92.HealthData.Models.Exercise+Types+ExerciseType Boules { get; }
     Kkdev92.HealthData.Models.Exercise+Types+ExerciseType Bowling { get; }
     Kkdev92.HealthData.Models.Exercise+Types+ExerciseType Boxing { get; }
     Kkdev92.HealthData.Models.Exercise+Types+ExerciseType Breakdancing { get; }
     Kkdev92.HealthData.Models.Exercise+Types+ExerciseType Calisthenics { get; }
+    Kkdev92.HealthData.Models.Exercise+Types+ExerciseType Camogie { get; }
+    Kkdev92.HealthData.Models.Exercise+Types+ExerciseType Canicross { get; }
+    Kkdev92.HealthData.Models.Exercise+Types+ExerciseType CanoePolo { get; }
     Kkdev92.HealthData.Models.Exercise+Types+ExerciseType Canoeing { get; }
+    Kkdev92.HealthData.Models.Exercise+Types+ExerciseType Canyoning { get; }
+    Kkdev92.HealthData.Models.Exercise+Types+ExerciseType Capoeira { get; }
+    Kkdev92.HealthData.Models.Exercise+Types+ExerciseType CardioKickboxing { get; }
     Kkdev92.HealthData.Models.Exercise+Types+ExerciseType CardioSculpt { get; }
     Kkdev92.HealthData.Models.Exercise+Types+ExerciseType CardioWorkout { get; }
     Kkdev92.HealthData.Models.Exercise+Types+ExerciseType Carpentry { get; }
+    Kkdev92.HealthData.Models.Exercise+Types+ExerciseType CatchWrestling { get; }
+    Kkdev92.HealthData.Models.Exercise+Types+ExerciseType Caving { get; }
     Kkdev92.HealthData.Models.Exercise+Types+ExerciseType Cheerleading { get; }
+    Kkdev92.HealthData.Models.Exercise+Types+ExerciseType Childcare { get; }
     Kkdev92.HealthData.Models.Exercise+Types+ExerciseType CircuitTraining { get; }
     Kkdev92.HealthData.Models.Exercise+Types+ExerciseType Cleaning { get; }
     Kkdev92.HealthData.Models.Exercise+Types+ExerciseType Climbing { get; }
+    Kkdev92.HealthData.Models.Exercise+Types+ExerciseType Clogging { get; }
+    Kkdev92.HealthData.Models.Exercise+Types+ExerciseType ClubPilates { get; }
+    Kkdev92.HealthData.Models.Exercise+Types+ExerciseType ColdPlunge { get; }
+    Kkdev92.HealthData.Models.Exercise+Types+ExerciseType ContemporaryDance { get; }
+    Kkdev92.HealthData.Models.Exercise+Types+ExerciseType ContrastTherapy { get; }
+    Kkdev92.HealthData.Models.Exercise+Types+ExerciseType Cooking { get; }
     Kkdev92.HealthData.Models.Exercise+Types+ExerciseType CoreTraining { get; }
+    Kkdev92.HealthData.Models.Exercise+Types+ExerciseType CorepowerYoga { get; }
+    Kkdev92.HealthData.Models.Exercise+Types+ExerciseType Cornhole { get; }
+    Kkdev92.HealthData.Models.Exercise+Types+ExerciseType CountryTwoStep { get; }
     Kkdev92.HealthData.Models.Exercise+Types+ExerciseType Cricket { get; }
     Kkdev92.HealthData.Models.Exercise+Types+ExerciseType Croquet { get; }
     Kkdev92.HealthData.Models.Exercise+Types+ExerciseType CrossCountrySki { get; }
     Kkdev92.HealthData.Models.Exercise+Types+ExerciseType CrossTraining { get; }
     Kkdev92.HealthData.Models.Exercise+Types+ExerciseType Crossfit { get; }
     Kkdev92.HealthData.Models.Exercise+Types+ExerciseType Curling { get; }
+    Kkdev92.HealthData.Models.Exercise+Types+ExerciseType Cyclocross { get; }
+    Kkdev92.HealthData.Models.Exercise+Types+ExerciseType DanceCardio { get; }
+    Kkdev92.HealthData.Models.Exercise+Types+ExerciseType DancehallDance { get; }
     Kkdev92.HealthData.Models.Exercise+Types+ExerciseType Dancing { get; }
+    Kkdev92.HealthData.Models.Exercise+Types+ExerciseType Darts { get; }
+    Kkdev92.HealthData.Models.Exercise+Types+ExerciseType DeepWaterSoloing { get; }
+    Kkdev92.HealthData.Models.Exercise+Types+ExerciseType DiscGolf { get; }
     Kkdev92.HealthData.Models.Exercise+Types+ExerciseType Diving { get; }
+    Kkdev92.HealthData.Models.Exercise+Types+ExerciseType Dodgeball { get; }
+    Kkdev92.HealthData.Models.Exercise+Types+ExerciseType DogWalking { get; }
+    Kkdev92.HealthData.Models.Exercise+Types+ExerciseType DownhillSki { get; }
+    Kkdev92.HealthData.Models.Exercise+Types+ExerciseType DragonBoating { get; }
+    Kkdev92.HealthData.Models.Exercise+Types+ExerciseType Driving { get; }
+    Kkdev92.HealthData.Models.Exercise+Types+ExerciseType DrivingRange { get; }
+    Kkdev92.HealthData.Models.Exercise+Types+ExerciseType DryTooling { get; }
+    Kkdev92.HealthData.Models.Exercise+Types+ExerciseType Duathlon { get; }
     Kkdev92.HealthData.Models.Exercise+Types+ExerciseType ElectricBike { get; }
     Kkdev92.HealthData.Models.Exercise+Types+ExerciseType ElectricScooter { get; }
     Kkdev92.HealthData.Models.Exercise+Types+ExerciseType Elliptical { get; }
     Kkdev92.HealthData.Models.Exercise+Types+ExerciseType EquestrianSports { get; }
+    Kkdev92.HealthData.Models.Exercise+Types+ExerciseType Esports { get; }
     Kkdev92.HealthData.Models.Exercise+Types+ExerciseType ExerciseClass { get; }
     Kkdev92.HealthData.Models.Exercise+Types+ExerciseType ExerciseTypeUnspecified { get; }
+    Kkdev92.HealthData.Models.Exercise+Types+ExerciseType F45Training { get; }
     Kkdev92.HealthData.Models.Exercise+Types+ExerciseType Fencing { get; }
     Kkdev92.HealthData.Models.Exercise+Types+ExerciseType FieldHockey { get; }
+    Kkdev92.HealthData.Models.Exercise+Types+ExerciseType FigureSkating { get; }
     Kkdev92.HealthData.Models.Exercise+Types+ExerciseType Fishing { get; }
     Kkdev92.HealthData.Models.Exercise+Types+ExerciseType FitnessGaming { get; }
+    Kkdev92.HealthData.Models.Exercise+Types+ExerciseType FlagFootball { get; }
+    Kkdev92.HealthData.Models.Exercise+Types+ExerciseType Flamenco { get; }
+    Kkdev92.HealthData.Models.Exercise+Types+ExerciseType Floorball { get; }
+    Kkdev92.HealthData.Models.Exercise+Types+ExerciseType FoamRolling { get; }
     Kkdev92.HealthData.Models.Exercise+Types+ExerciseType Foiling { get; }
     Kkdev92.HealthData.Models.Exercise+Types+ExerciseType FootballAmerican { get; }
     Kkdev92.HealthData.Models.Exercise+Types+ExerciseType FootballAustralian { get; }
     Kkdev92.HealthData.Models.Exercise+Types+ExerciseType FreeWeights { get; }
+    Kkdev92.HealthData.Models.Exercise+Types+ExerciseType Freediving { get; }
     Kkdev92.HealthData.Models.Exercise+Types+ExerciseType FrisbeePlayingGeneral { get; }
     Kkdev92.HealthData.Models.Exercise+Types+ExerciseType FromValue(System.String value)
+    Kkdev92.HealthData.Models.Exercise+Types+ExerciseType Frontenis { get; }
     Kkdev92.HealthData.Models.Exercise+Types+ExerciseType FunctionalStrengthTraining { get; }
+    Kkdev92.HealthData.Models.Exercise+Types+ExerciseType Futsal { get; }
+    Kkdev92.HealthData.Models.Exercise+Types+ExerciseType GaelicFootball { get; }
     Kkdev92.HealthData.Models.Exercise+Types+ExerciseType Gardening { get; }
+    Kkdev92.HealthData.Models.Exercise+Types+ExerciseType GoKarting { get; }
+    Kkdev92.HealthData.Models.Exercise+Types+ExerciseType Goalball { get; }
     Kkdev92.HealthData.Models.Exercise+Types+ExerciseType Golf { get; }
+    Kkdev92.HealthData.Models.Exercise+Types+ExerciseType GravelBiking { get; }
+    Kkdev92.HealthData.Models.Exercise+Types+ExerciseType GroceryShopping { get; }
     Kkdev92.HealthData.Models.Exercise+Types+ExerciseType Gymnastics { get; }
     Kkdev92.HealthData.Models.Exercise+Types+ExerciseType HandCycling { get; }
     Kkdev92.HealthData.Models.Exercise+Types+ExerciseType Handball { get; }
+    Kkdev92.HealthData.Models.Exercise+Types+ExerciseType HeelsDance { get; }
+    Kkdev92.HealthData.Models.Exercise+Types+ExerciseType Hema { get; }
     Kkdev92.HealthData.Models.Exercise+Types+ExerciseType Hiit { get; }
     Kkdev92.HealthData.Models.Exercise+Types+ExerciseType Hiking { get; }
     Kkdev92.HealthData.Models.Exercise+Types+ExerciseType HipHop { get; }
     Kkdev92.HealthData.Models.Exercise+Types+ExerciseType Hockey { get; }
     Kkdev92.HealthData.Models.Exercise+Types+ExerciseType Hoeing { get; }
+    Kkdev92.HealthData.Models.Exercise+Types+ExerciseType HomeImprovement { get; }
+    Kkdev92.HealthData.Models.Exercise+Types+ExerciseType HorsebackRiding { get; }
+    Kkdev92.HealthData.Models.Exercise+Types+ExerciseType Horseshoes { get; }
+    Kkdev92.HealthData.Models.Exercise+Types+ExerciseType HouseDance { get; }
+    Kkdev92.HealthData.Models.Exercise+Types+ExerciseType HouseMoving { get; }
     Kkdev92.HealthData.Models.Exercise+Types+ExerciseType HouseholdChores { get; }
     Kkdev92.HealthData.Models.Exercise+Types+ExerciseType Hunting { get; }
+    Kkdev92.HealthData.Models.Exercise+Types+ExerciseType Hurling { get; }
+    Kkdev92.HealthData.Models.Exercise+Types+ExerciseType Hyrox { get; }
+    Kkdev92.HealthData.Models.Exercise+Types+ExerciseType IceClimbing { get; }
     Kkdev92.HealthData.Models.Exercise+Types+ExerciseType IceSkating { get; }
     Kkdev92.HealthData.Models.Exercise+Types+ExerciseType InclineRun { get; }
     Kkdev92.HealthData.Models.Exercise+Types+ExerciseType InclineWalk { get; }
     Kkdev92.HealthData.Models.Exercise+Types+ExerciseType IndoorClimbing { get; }
     Kkdev92.HealthData.Models.Exercise+Types+ExerciseType IntervalWorkout { get; }
+    Kkdev92.HealthData.Models.Exercise+Types+ExerciseType IsometricTraining { get; }
     Kkdev92.HealthData.Models.Exercise+Types+ExerciseType JazzDance { get; }
+    Kkdev92.HealthData.Models.Exercise+Types+ExerciseType JetSkiing { get; }
     Kkdev92.HealthData.Models.Exercise+Types+ExerciseType JiuJitsu { get; }
+    Kkdev92.HealthData.Models.Exercise+Types+ExerciseType Judo { get; }
     Kkdev92.HealthData.Models.Exercise+Types+ExerciseType JumpingRope { get; }
+    Kkdev92.HealthData.Models.Exercise+Types+ExerciseType Kabaddi { get; }
     Kkdev92.HealthData.Models.Exercise+Types+ExerciseType Karate { get; }
     Kkdev92.HealthData.Models.Exercise+Types+ExerciseType Kayaking { get; }
+    Kkdev92.HealthData.Models.Exercise+Types+ExerciseType Kendo { get; }
     Kkdev92.HealthData.Models.Exercise+Types+ExerciseType Kickboxing { get; }
     Kkdev92.HealthData.Models.Exercise+Types+ExerciseType Kitesurfing { get; }
+    Kkdev92.HealthData.Models.Exercise+Types+ExerciseType Kizomba { get; }
+    Kkdev92.HealthData.Models.Exercise+Types+ExerciseType Kneeboarding { get; }
+    Kkdev92.HealthData.Models.Exercise+Types+ExerciseType KravMaga { get; }
+    Kkdev92.HealthData.Models.Exercise+Types+ExerciseType Krumping { get; }
+    Kkdev92.HealthData.Models.Exercise+Types+ExerciseType KungFu { get; }
+    Kkdev92.HealthData.Models.Exercise+Types+ExerciseType Kyudo { get; }
     Kkdev92.HealthData.Models.Exercise+Types+ExerciseType Lacrosse { get; }
+    Kkdev92.HealthData.Models.Exercise+Types+ExerciseType LatinBallroom { get; }
+    Kkdev92.HealthData.Models.Exercise+Types+ExerciseType Laundry { get; }
+    Kkdev92.HealthData.Models.Exercise+Types+ExerciseType LawnBowling { get; }
+    Kkdev92.HealthData.Models.Exercise+Types+ExerciseType LesMillsBodyCombat { get; }
+    Kkdev92.HealthData.Models.Exercise+Types+ExerciseType LesMillsTheTrip { get; }
+    Kkdev92.HealthData.Models.Exercise+Types+ExerciseType Lethwei { get; }
+    Kkdev92.HealthData.Models.Exercise+Types+ExerciseType LineDancing { get; }
+    Kkdev92.HealthData.Models.Exercise+Types+ExerciseType Luge { get; }
+    Kkdev92.HealthData.Models.Exercise+Types+ExerciseType LyricalDance { get; }
     Kkdev92.HealthData.Models.Exercise+Types+ExerciseType MartialArts { get; }
+    Kkdev92.HealthData.Models.Exercise+Types+ExerciseType MatPilates { get; }
     Kkdev92.HealthData.Models.Exercise+Types+ExerciseType Meditate { get; }
+    Kkdev92.HealthData.Models.Exercise+Types+ExerciseType Merengue { get; }
+    Kkdev92.HealthData.Models.Exercise+Types+ExerciseType MixedMartialArts { get; }
+    Kkdev92.HealthData.Models.Exercise+Types+ExerciseType MobilityTraining { get; }
     Kkdev92.HealthData.Models.Exercise+Types+ExerciseType ModernDance { get; }
     Kkdev92.HealthData.Models.Exercise+Types+ExerciseType Motocross { get; }
     Kkdev92.HealthData.Models.Exercise+Types+ExerciseType Motorcycle { get; }
     Kkdev92.HealthData.Models.Exercise+Types+ExerciseType MountainBike { get; }
+    Kkdev92.HealthData.Models.Exercise+Types+ExerciseType Mountaineering { get; }
     Kkdev92.HealthData.Models.Exercise+Types+ExerciseType MowingLawn { get; }
     Kkdev92.HealthData.Models.Exercise+Types+ExerciseType MuayThai { get; }
     Kkdev92.HealthData.Models.Exercise+Types+ExerciseType Multisport { get; }
     Kkdev92.HealthData.Models.Exercise+Types+ExerciseType MusicalPerformance { get; }
+    Kkdev92.HealthData.Models.Exercise+Types+ExerciseType MusicalTheatreDance { get; }
+    Kkdev92.HealthData.Models.Exercise+Types+ExerciseType Netball { get; }
     Kkdev92.HealthData.Models.Exercise+Types+ExerciseType NordicWalking { get; }
+    Kkdev92.HealthData.Models.Exercise+Types+ExerciseType ObstacleCourseRacing { get; }
+    Kkdev92.HealthData.Models.Exercise+Types+ExerciseType OlympicWeightlifting { get; }
+    Kkdev92.HealthData.Models.Exercise+Types+ExerciseType OneRebel { get; }
+    Kkdev92.HealthData.Models.Exercise+Types+ExerciseType Orangetheory { get; }
     Kkdev92.HealthData.Models.Exercise+Types+ExerciseType Orienteering { get; }
     Kkdev92.HealthData.Models.Exercise+Types+ExerciseType Other { get; }
     Kkdev92.HealthData.Models.Exercise+Types+ExerciseType OutdoorBike { get; }
     Kkdev92.HealthData.Models.Exercise+Types+ExerciseType OutdoorWorkout { get; }
+    Kkdev92.HealthData.Models.Exercise+Types+ExerciseType OutriggerCanoeing { get; }
     Kkdev92.HealthData.Models.Exercise+Types+ExerciseType Paddleboarding { get; }
     Kkdev92.HealthData.Models.Exercise+Types+ExerciseType Padel { get; }
     Kkdev92.HealthData.Models.Exercise+Types+ExerciseType Painting { get; }
+    Kkdev92.HealthData.Models.Exercise+Types+ExerciseType ParaIceHockey { get; }
     Kkdev92.HealthData.Models.Exercise+Types+ExerciseType Paragliding { get; }
     Kkdev92.HealthData.Models.Exercise+Types+ExerciseType Parkour { get; }
+    Kkdev92.HealthData.Models.Exercise+Types+ExerciseType Petanque { get; }
+    Kkdev92.HealthData.Models.Exercise+Types+ExerciseType PhysicalTherapy { get; }
     Kkdev92.HealthData.Models.Exercise+Types+ExerciseType Pickelball { get; }
     Kkdev92.HealthData.Models.Exercise+Types+ExerciseType Pilates { get; }
+    Kkdev92.HealthData.Models.Exercise+Types+ExerciseType PilatesReformer { get; }
+    Kkdev92.HealthData.Models.Exercise+Types+ExerciseType PlatformTennis { get; }
+    Kkdev92.HealthData.Models.Exercise+Types+ExerciseType Plyometrics { get; }
+    Kkdev92.HealthData.Models.Exercise+Types+ExerciseType PoleFitness { get; }
     Kkdev92.HealthData.Models.Exercise+Types+ExerciseType Polo { get; }
+    Kkdev92.HealthData.Models.Exercise+Types+ExerciseType PoppingAndLocking { get; }
     Kkdev92.HealthData.Models.Exercise+Types+ExerciseType PowerWalking { get; }
     Kkdev92.HealthData.Models.Exercise+Types+ExerciseType Powerlifting { get; }
+    Kkdev92.HealthData.Models.Exercise+Types+ExerciseType Pranayama { get; }
+    Kkdev92.HealthData.Models.Exercise+Types+ExerciseType PureBarre { get; }
+    Kkdev92.HealthData.Models.Exercise+Types+ExerciseType Pvolve { get; }
+    Kkdev92.HealthData.Models.Exercise+Types+ExerciseType RaceCarDriving { get; }
+    Kkdev92.HealthData.Models.Exercise+Types+ExerciseType RaceWalking { get; }
+    Kkdev92.HealthData.Models.Exercise+Types+ExerciseType RacingWheelchair { get; }
     Kkdev92.HealthData.Models.Exercise+Types+ExerciseType RacketSports { get; }
+    Kkdev92.HealthData.Models.Exercise+Types+ExerciseType Racketlon { get; }
     Kkdev92.HealthData.Models.Exercise+Types+ExerciseType Racquetball { get; }
     Kkdev92.HealthData.Models.Exercise+Types+ExerciseType ResistanceBands { get; }
     Kkdev92.HealthData.Models.Exercise+Types+ExerciseType RockClimbing { get; }
     Kkdev92.HealthData.Models.Exercise+Types+ExerciseType RollerSkating { get; }
+    Kkdev92.HealthData.Models.Exercise+Types+ExerciseType RollerSkiing { get; }
     Kkdev92.HealthData.Models.Exercise+Types+ExerciseType Rollerblading { get; }
+    Kkdev92.HealthData.Models.Exercise+Types+ExerciseType RowHouse { get; }
     Kkdev92.HealthData.Models.Exercise+Types+ExerciseType Rowing { get; }
     Kkdev92.HealthData.Models.Exercise+Types+ExerciseType RowingMachine { get; }
     Kkdev92.HealthData.Models.Exercise+Types+ExerciseType Rucking { get; }
     Kkdev92.HealthData.Models.Exercise+Types+ExerciseType Rugby { get; }
+    Kkdev92.HealthData.Models.Exercise+Types+ExerciseType RumbleBoxing { get; }
     Kkdev92.HealthData.Models.Exercise+Types+ExerciseType Running { get; }
     Kkdev92.HealthData.Models.Exercise+Types+ExerciseType Sailing { get; }
+    Kkdev92.HealthData.Models.Exercise+Types+ExerciseType Salsa { get; }
+    Kkdev92.HealthData.Models.Exercise+Types+ExerciseType Sambo { get; }
+    Kkdev92.HealthData.Models.Exercise+Types+ExerciseType SandbagTraining { get; }
+    Kkdev92.HealthData.Models.Exercise+Types+ExerciseType Sauna { get; }
+    Kkdev92.HealthData.Models.Exercise+Types+ExerciseType Savate { get; }
     Kkdev92.HealthData.Models.Exercise+Types+ExerciseType Scootering { get; }
     Kkdev92.HealthData.Models.Exercise+Types+ExerciseType ScubaDiving { get; }
+    Kkdev92.HealthData.Models.Exercise+Types+ExerciseType SepakTakraw { get; }
     Kkdev92.HealthData.Models.Exercise+Types+ExerciseType Shooting { get; }
     Kkdev92.HealthData.Models.Exercise+Types+ExerciseType Shoveling { get; }
+    Kkdev92.HealthData.Models.Exercise+Types+ExerciseType Showering { get; }
+    Kkdev92.HealthData.Models.Exercise+Types+ExerciseType ShuffleDance { get; }
     Kkdev92.HealthData.Models.Exercise+Types+ExerciseType Skateboarding { get; }
     Kkdev92.HealthData.Models.Exercise+Types+ExerciseType Skating { get; }
+    Kkdev92.HealthData.Models.Exercise+Types+ExerciseType Skeleton { get; }
+    Kkdev92.HealthData.Models.Exercise+Types+ExerciseType SkiErg { get; }
     Kkdev92.HealthData.Models.Exercise+Types+ExerciseType Skiing { get; }
+    Kkdev92.HealthData.Models.Exercise+Types+ExerciseType Skijoring { get; }
+    Kkdev92.HealthData.Models.Exercise+Types+ExerciseType Skimboarding { get; }
     Kkdev92.HealthData.Models.Exercise+Types+ExerciseType Skydiving { get; }
+    Kkdev92.HealthData.Models.Exercise+Types+ExerciseType Skyrunning { get; }
+    Kkdev92.HealthData.Models.Exercise+Types+ExerciseType Slacklining { get; }
+    Kkdev92.HealthData.Models.Exercise+Types+ExerciseType SledPush { get; }
+    Kkdev92.HealthData.Models.Exercise+Types+ExerciseType Sledding { get; }
     Kkdev92.HealthData.Models.Exercise+Types+ExerciseType Snorkeling { get; }
     Kkdev92.HealthData.Models.Exercise+Types+ExerciseType SnowSport { get; }
     Kkdev92.HealthData.Models.Exercise+Types+ExerciseType Snowboarding { get; }
@@ -1177,38 +1328,65 @@ struct Kkdev92.HealthData.Models.Exercise+Types+ExerciseType
     Kkdev92.HealthData.Models.Exercise+Types+ExerciseType Snowshoeing { get; }
     Kkdev92.HealthData.Models.Exercise+Types+ExerciseType Soccer { get; }
     Kkdev92.HealthData.Models.Exercise+Types+ExerciseType Softball { get; }
+    Kkdev92.HealthData.Models.Exercise+Types+ExerciseType Solidcore { get; }
+    Kkdev92.HealthData.Models.Exercise+Types+ExerciseType SomaticMovement { get; }
+    Kkdev92.HealthData.Models.Exercise+Types+ExerciseType Soulcycle { get; }
+    Kkdev92.HealthData.Models.Exercise+Types+ExerciseType Spearfishing { get; }
     Kkdev92.HealthData.Models.Exercise+Types+ExerciseType SpeedSkating { get; }
+    Kkdev92.HealthData.Models.Exercise+Types+ExerciseType Spikeball { get; }
     Kkdev92.HealthData.Models.Exercise+Types+ExerciseType Spinning { get; }
+    Kkdev92.HealthData.Models.Exercise+Types+ExerciseType Splitboarding { get; }
     Kkdev92.HealthData.Models.Exercise+Types+ExerciseType Sport { get; }
     Kkdev92.HealthData.Models.Exercise+Types+ExerciseType Squash { get; }
     Kkdev92.HealthData.Models.Exercise+Types+ExerciseType Stairclimber { get; }
     Kkdev92.HealthData.Models.Exercise+Types+ExerciseType StationaryBike { get; }
+    Kkdev92.HealthData.Models.Exercise+Types+ExerciseType SteamRoom { get; }
+    Kkdev92.HealthData.Models.Exercise+Types+ExerciseType StepAerobics { get; }
     Kkdev92.HealthData.Models.Exercise+Types+ExerciseType StepTraining { get; }
     Kkdev92.HealthData.Models.Exercise+Types+ExerciseType StrengthTraining { get; }
     Kkdev92.HealthData.Models.Exercise+Types+ExerciseType Stretching { get; }
+    Kkdev92.HealthData.Models.Exercise+Types+ExerciseType StrollerFitness { get; }
+    Kkdev92.HealthData.Models.Exercise+Types+ExerciseType StrollerRun { get; }
     Kkdev92.HealthData.Models.Exercise+Types+ExerciseType StrollerWalk { get; }
+    Kkdev92.HealthData.Models.Exercise+Types+ExerciseType SumoWrestling { get; }
     Kkdev92.HealthData.Models.Exercise+Types+ExerciseType Surfing { get; }
+    Kkdev92.HealthData.Models.Exercise+Types+ExerciseType Surfski { get; }
+    Kkdev92.HealthData.Models.Exercise+Types+ExerciseType SwimRun { get; }
     Kkdev92.HealthData.Models.Exercise+Types+ExerciseType Swimming { get; }
     Kkdev92.HealthData.Models.Exercise+Types+ExerciseType SwimmingOpenWater { get; }
     Kkdev92.HealthData.Models.Exercise+Types+ExerciseType SwimmingPool { get; }
+    Kkdev92.HealthData.Models.Exercise+Types+ExerciseType SwingDance { get; }
     Kkdev92.HealthData.Models.Exercise+Types+ExerciseType SynchronizedSwimming { get; }
     Kkdev92.HealthData.Models.Exercise+Types+ExerciseType TabataWorkout { get; }
     Kkdev92.HealthData.Models.Exercise+Types+ExerciseType TableTennis { get; }
     Kkdev92.HealthData.Models.Exercise+Types+ExerciseType Taekwondo { get; }
     Kkdev92.HealthData.Models.Exercise+Types+ExerciseType TaiChi { get; }
     Kkdev92.HealthData.Models.Exercise+Types+ExerciseType Tango { get; }
+    Kkdev92.HealthData.Models.Exercise+Types+ExerciseType TapDance { get; }
+    Kkdev92.HealthData.Models.Exercise+Types+ExerciseType Tchoukball { get; }
+    Kkdev92.HealthData.Models.Exercise+Types+ExerciseType TechnicalDiving { get; }
     Kkdev92.HealthData.Models.Exercise+Types+ExerciseType Tennis { get; }
+    Kkdev92.HealthData.Models.Exercise+Types+ExerciseType TitleBoxingClub { get; }
     Kkdev92.HealthData.Models.Exercise+Types+ExerciseType TrackAndField { get; }
+    Kkdev92.HealthData.Models.Exercise+Types+ExerciseType TrackCycling { get; }
+    Kkdev92.HealthData.Models.Exercise+Types+ExerciseType TrackRun { get; }
     Kkdev92.HealthData.Models.Exercise+Types+ExerciseType TrailRun { get; }
+    Kkdev92.HealthData.Models.Exercise+Types+ExerciseType TrainTravel { get; }
     Kkdev92.HealthData.Models.Exercise+Types+ExerciseType Trampoline { get; }
     Kkdev92.HealthData.Models.Exercise+Types+ExerciseType Treadmill { get; }
     Kkdev92.HealthData.Models.Exercise+Types+ExerciseType TreadmillWalk { get; }
+    Kkdev92.HealthData.Models.Exercise+Types+ExerciseType Triathlon { get; }
     Kkdev92.HealthData.Models.Exercise+Types+ExerciseType Trx { get; }
     Kkdev92.HealthData.Models.Exercise+Types+ExerciseType UltimateFrisbee { get; }
+    Kkdev92.HealthData.Models.Exercise+Types+ExerciseType UltraRunning { get; }
     Kkdev92.HealthData.Models.Exercise+Types+ExerciseType Unicycling { get; }
+    Kkdev92.HealthData.Models.Exercise+Types+ExerciseType ViaFerrata { get; }
+    Kkdev92.HealthData.Models.Exercise+Types+ExerciseType Voguing { get; }
     Kkdev92.HealthData.Models.Exercise+Types+ExerciseType Volleyball { get; }
     Kkdev92.HealthData.Models.Exercise+Types+ExerciseType VolleyballBeach { get; }
+    Kkdev92.HealthData.Models.Exercise+Types+ExerciseType VrFitness { get; }
     Kkdev92.HealthData.Models.Exercise+Types+ExerciseType Wakeboarding { get; }
+    Kkdev92.HealthData.Models.Exercise+Types+ExerciseType Wakesurfing { get; }
     Kkdev92.HealthData.Models.Exercise+Types+ExerciseType WalkWithWeights { get; }
     Kkdev92.HealthData.Models.Exercise+Types+ExerciseType Walking { get; }
     Kkdev92.HealthData.Models.Exercise+Types+ExerciseType WaterAerobics { get; }
@@ -1216,20 +1394,35 @@ struct Kkdev92.HealthData.Models.Exercise+Types+ExerciseType
     Kkdev92.HealthData.Models.Exercise+Types+ExerciseType WaterPolo { get; }
     Kkdev92.HealthData.Models.Exercise+Types+ExerciseType WaterSkiing { get; }
     Kkdev92.HealthData.Models.Exercise+Types+ExerciseType WaterSport { get; }
+    Kkdev92.HealthData.Models.Exercise+Types+ExerciseType WaterTubing { get; }
     Kkdev92.HealthData.Models.Exercise+Types+ExerciseType WaterVolleyball { get; }
     Kkdev92.HealthData.Models.Exercise+Types+ExerciseType Weeding { get; }
     Kkdev92.HealthData.Models.Exercise+Types+ExerciseType WeightMachines { get; }
     Kkdev92.HealthData.Models.Exercise+Types+ExerciseType Weightlifting { get; }
     Kkdev92.HealthData.Models.Exercise+Types+ExerciseType Weights { get; }
     Kkdev92.HealthData.Models.Exercise+Types+ExerciseType Wheelchair { get; }
+    Kkdev92.HealthData.Models.Exercise+Types+ExerciseType WheelchairBasketball { get; }
+    Kkdev92.HealthData.Models.Exercise+Types+ExerciseType WheelchairRacketSports { get; }
+    Kkdev92.HealthData.Models.Exercise+Types+ExerciseType WheelchairRugby { get; }
+    Kkdev92.HealthData.Models.Exercise+Types+ExerciseType WheelchairTennis { get; }
+    Kkdev92.HealthData.Models.Exercise+Types+ExerciseType WhitewaterRafting { get; }
     Kkdev92.HealthData.Models.Exercise+Types+ExerciseType Windsurfing { get; }
+    Kkdev92.HealthData.Models.Exercise+Types+ExerciseType WingChun { get; }
     Kkdev92.HealthData.Models.Exercise+Types+ExerciseType Workout { get; }
     Kkdev92.HealthData.Models.Exercise+Types+ExerciseType Wrestling { get; }
+    Kkdev92.HealthData.Models.Exercise+Types+ExerciseType Y7Studio { get; }
+    Kkdev92.HealthData.Models.Exercise+Types+ExerciseType YardWork { get; }
     Kkdev92.HealthData.Models.Exercise+Types+ExerciseType Yoga { get; }
+    Kkdev92.HealthData.Models.Exercise+Types+ExerciseType YogaAcro { get; }
+    Kkdev92.HealthData.Models.Exercise+Types+ExerciseType YogaAerial { get; }
+    Kkdev92.HealthData.Models.Exercise+Types+ExerciseType YogaAshtanga { get; }
     Kkdev92.HealthData.Models.Exercise+Types+ExerciseType YogaBikram { get; }
     Kkdev92.HealthData.Models.Exercise+Types+ExerciseType YogaHatha { get; }
+    Kkdev92.HealthData.Models.Exercise+Types+ExerciseType YogaKundalini { get; }
     Kkdev92.HealthData.Models.Exercise+Types+ExerciseType YogaPower { get; }
+    Kkdev92.HealthData.Models.Exercise+Types+ExerciseType YogaRestorative { get; }
     Kkdev92.HealthData.Models.Exercise+Types+ExerciseType YogaVinyasa { get; }
+    Kkdev92.HealthData.Models.Exercise+Types+ExerciseType YogaYin { get; }
     Kkdev92.HealthData.Models.Exercise+Types+ExerciseType Zumba { get; }
     System.Boolean Equals(Kkdev92.HealthData.Models.Exercise+Types+ExerciseType other)
     System.Boolean Equals(System.Object obj)

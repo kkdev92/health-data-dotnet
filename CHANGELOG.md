@@ -17,6 +17,23 @@ Dates are UTC, taken from when the packages went to nuget.org.
 
 ## [Unreleased]
 
+### Added
+
+- Known values on `Exercise.Types.ExerciseType` for 193 more exercise types, such as `Activity`,
+  `Aerobatics`, `Afrobeats` and `Aikido`. Being an open enum, it already round-tripped these values
+  as unrecognised ones; they now have names. Google's reference pages do not list them yet.
+
+### Changed
+
+- Generated from Google Health API `v4`, Discovery revision `20261203`, up from `20261113`. No
+  operation, schema or scope was added or removed. Besides the known values listed under Added,
+  the public API is unchanged.
+- The generated documentation for `UpdateSettingsAsync` now says that setting an enum field to its
+  `*_UNSPECIFIED` value is not supported and fails with `INVALID_ARGUMENT`, and the documentation
+  for `DataPoint.Name`, `ReconciledDataPoint.DataPointName` and `PatchDataPointsRequest.Name` now
+  says the data point ID is system-generated, where it said a client could provide its own of 4 to
+  63 lowercase letters, digits and hyphens. The SDK enforces neither.
+
 ## [0.12.0-alpha] - 2026-11-21
 
 Generated from Google Health API `v4`, Discovery revision `20261113`, as 0.11.0-alpha was, and
