@@ -17,6 +17,21 @@ Dates are UTC, taken from when the packages went to nuget.org.
 
 ## [Unreleased]
 
+## [0.14.0-alpha] - 2026-12-13
+
+Generated from Google Health API `v4`, Discovery revision `20261210`. The contract and
+public API gain one known symptom. No operations or authorization scopes changed.
+
+### Added
+
+- `Symptoms.Types.Symptoms.PainfulSex` represents the wire value `PAINFUL_SEX`.
+  Unrecognized values still round-trip alongside known symptoms.
+
+### Changed
+
+- `Kkdev92.HealthData.DependencyInjection` raises the minimum versions of
+  `Microsoft.Extensions.Http` and `Microsoft.Extensions.Options` from 10.0.15 to 10.0.16.
+
 ## [0.13.0-alpha] - 2026-12-07
 
 Generated from Google Health API `v4`, Discovery revision `20261203`. Nothing is breaking: the
@@ -668,7 +683,8 @@ First public build. Generated from Google Health API `v4`, Discovery revision `2
   reported as a bare status with the RFC 6749 reason discarded, which made the seven-day refresh
   expiry indistinguishable from a malformed request. Both were invisible to fixtures.
 
-[Unreleased]: https://github.com/kkdev92/health-data-dotnet/compare/v0.13.0-alpha...HEAD
+[Unreleased]: https://github.com/kkdev92/health-data-dotnet/compare/v0.14.0-alpha...HEAD
+[0.14.0-alpha]: https://github.com/kkdev92/health-data-dotnet/releases/tag/v0.14.0-alpha
 [0.13.0-alpha]: https://github.com/kkdev92/health-data-dotnet/releases/tag/v0.13.0-alpha
 [0.12.0-alpha]: https://github.com/kkdev92/health-data-dotnet/releases/tag/v0.12.0-alpha
 [0.11.0-alpha]: https://github.com/kkdev92/health-data-dotnet/releases/tag/v0.11.0-alpha
