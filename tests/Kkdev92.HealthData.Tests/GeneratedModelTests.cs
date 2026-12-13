@@ -87,6 +87,17 @@ public sealed class GeneratedModelTests
     }
 
     [Fact]
+    public void SymptomsRoundTripKnownAndUnrecognizedValuesTogether()
+    {
+        const string payload = """{"symptoms":["PAINFUL_SEX","FUTURE_SYMPTOM"]}""";
+        var symptoms = JsonSerializer.Deserialize(payload, HealthDataJson.ReadInfo<Symptoms>())!;
+
+        Assert.Equal(Symptoms.Types.Symptoms.PainfulSex, symptoms.SymptomsValue![0]);
+        Assert.Equal("FUTURE_SYMPTOM", symptoms.SymptomsValue[1].Value);
+        Assert.Equal(payload, JsonSerializer.Serialize(symptoms, HealthDataJson.WriteInfo<Symptoms>()));
+    }
+
+    [Fact]
     public void UnknownEnumValueIsPreserved()
     {
         // Google adds enum values additively; a new one must not break an existing client.

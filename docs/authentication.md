@@ -294,7 +294,7 @@ var tokens = await oauth.ExchangeCodeAsync(code, pkce, cancellationToken);
 
 Scopes come from the Discovery document plus the per-method reference pages, because **no single
 Google source lists them all.** All three were compared on 2026-08-12, every row again on
-2026-12-07 against revision `20261203`:
+2026-12-14 against revision `20261210`:
 
 | Scope | Discovery | Per-method pages | Scopes guide |
 |---|---|---|---|
