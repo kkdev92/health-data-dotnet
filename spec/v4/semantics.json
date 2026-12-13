@@ -164,7 +164,7 @@
         {
           "url": "https://health.googleapis.com/$discovery/rest?version=v4",
           "kind": "discovery",
-          "verifiedOn": "2026-12-07"
+          "verifiedOn": "2026-12-14"
         },
         {
           "url": "https://health.googleapis.com/v4/users/me/dataTypes/{dataType}/dataPoints:rollUp",
@@ -374,7 +374,7 @@
       "allOf; every other operation is anyOf. Re-read the per-method pages on a revision bump, not",
       "just Discovery: this exception is invisible from Discovery alone."
     ],
-    "comparedOn": "2026-12-07",
+    "comparedOn": "2026-12-14",
     "inDiscoveryOnly": [
       {
         "scope": "https://www.googleapis.com/auth/cloud-platform",
@@ -382,11 +382,11 @@
       },
       {
         "scope": "https://www.googleapis.com/auth/googlehealth.logged_symptoms.readonly",
-        "note": "Added by Discovery revision 20260909 and accepted on every read operation that returns data points. The per-method reference pages of those operations and of users.getIdentity have listed it since they were updated on 2026-10-01; the Scopes guide still does not on 2026-12-07, although it has listed mindfulness.readonly, added in the same revision, since the release notes of 2026-12-03 announced it. These are the read half of the Women's Health scopes whose writeonly counterparts shipped on 2026-08-17; the data type page still documents create, update and batchDelete only for its four Women's Health types."
+        "note": "Added by Discovery revision 20260909 and accepted on every read operation that returns data points. The per-method reference pages of those operations and of users.getIdentity have listed it since they were updated on 2026-10-01; the Scopes guide still does not on 2026-12-14, although it has listed mindfulness.readonly, added in the same revision, since the release notes of 2026-12-03 announced it. These are the read half of the Women's Health scopes whose writeonly counterparts shipped on 2026-08-17; the data type page still documents create, update and batchDelete only for its four Women's Health types."
       },
       {
         "scope": "https://www.googleapis.com/auth/googlehealth.reproductive_health.readonly",
-        "note": "Added by Discovery revision 20260909 and accepted on every read operation that returns data points. The per-method reference pages of those operations and of users.getIdentity have listed it since they were updated on 2026-10-01; the Scopes guide still does not on 2026-12-07, although it has listed mindfulness.readonly, added in the same revision, since the release notes of 2026-12-03 announced it. These are the read half of the Women's Health scopes whose writeonly counterparts shipped on 2026-08-17; the data type page still documents create, update and batchDelete only for its four Women's Health types."
+        "note": "Added by Discovery revision 20260909 and accepted on every read operation that returns data points. The per-method reference pages of those operations and of users.getIdentity have listed it since they were updated on 2026-10-01; the Scopes guide still does not on 2026-12-14, although it has listed mindfulness.readonly, added in the same revision, since the release notes of 2026-12-03 announced it. These are the read half of the Women's Health scopes whose writeonly counterparts shipped on 2026-08-17; the data type page still documents create, update and batchDelete only for its four Women's Health types."
       }
     ],
     "inScopesGuideOnly": [

@@ -2635,6 +2635,7 @@ struct Kkdev92.HealthData.Models.Symptoms+Types+Symptoms
     Kkdev92.HealthData.Models.Symptoms+Types+Symptoms NormalDigestion { get; }
     Kkdev92.HealthData.Models.Symptoms+Types+Symptoms NormalStool { get; }
     Kkdev92.HealthData.Models.Symptoms+Types+Symptoms Other { get; }
+    Kkdev92.HealthData.Models.Symptoms+Types+Symptoms PainfulSex { get; }
     Kkdev92.HealthData.Models.Symptoms+Types+Symptoms PerineumPain { get; }
     Kkdev92.HealthData.Models.Symptoms+Types+Symptoms Pms { get; }
     Kkdev92.HealthData.Models.Symptoms+Types+Symptoms SexDriveHigh { get; }
