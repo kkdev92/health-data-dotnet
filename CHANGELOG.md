@@ -17,6 +17,13 @@ Dates are UTC, taken from when the packages went to nuget.org.
 
 ## [Unreleased]
 
+## [0.15.0-alpha] - 2026-12-18
+
+Generated from Google Health API `v4`, Discovery revision `20261216`. Nothing is breaking: the
+public API gains four authorization scope constants, which `HealthDataScopes.ReadOnly`, `WriteOnly`
+and `All` include, so an application that asks for consent to one of those sets now asks for the
+new scopes as well. No operation or schema changed, and no dependency of the shipped packages moves.
+
 ### Added
 
 - `HealthDataScopes.PregnancyReadonly`, `PregnancyWriteonly`, `SexualHealthReadonly` and
@@ -706,7 +713,8 @@ First public build. Generated from Google Health API `v4`, Discovery revision `2
   reported as a bare status with the RFC 6749 reason discarded, which made the seven-day refresh
   expiry indistinguishable from a malformed request. Both were invisible to fixtures.
 
-[Unreleased]: https://github.com/kkdev92/health-data-dotnet/compare/v0.14.0-alpha...HEAD
+[Unreleased]: https://github.com/kkdev92/health-data-dotnet/compare/v0.15.0-alpha...HEAD
+[0.15.0-alpha]: https://github.com/kkdev92/health-data-dotnet/releases/tag/v0.15.0-alpha
 [0.14.0-alpha]: https://github.com/kkdev92/health-data-dotnet/releases/tag/v0.14.0-alpha
 [0.13.0-alpha]: https://github.com/kkdev92/health-data-dotnet/releases/tag/v0.13.0-alpha
 [0.12.0-alpha]: https://github.com/kkdev92/health-data-dotnet/releases/tag/v0.12.0-alpha
