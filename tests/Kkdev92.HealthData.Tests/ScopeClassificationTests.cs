@@ -20,15 +20,15 @@ public sealed class ScopeClassificationTests
     [Fact]
     public void EveryScopeIsInExactlyOneList()
     {
-        // 22: twelve read, nine write, and cloud-platform. Discovery revision 20261210 declares 21 of
-        // them; semantics.json adds nutrition.readonly, which Discovery has never carried.
-        // location.writeonly was the twenty-third until the last pages that documented it stopped,
-        // Discovery having withdrawn it at revision 20260826. Asserted rather than derived, so a
-        // scope Google adds or removes is a failure to look at rather than one silently missing
-        // from every list.
+        // 26: fourteen read, eleven write, and cloud-platform. Discovery revision 20261216 declares
+        // 25 of them, having added pregnancy and sexual_health in both directions; semantics.json
+        // adds nutrition.readonly, which Discovery has never carried. location.writeonly was one
+        // more until the last pages that documented it stopped, Discovery having withdrawn it at
+        // revision 20260826. Asserted rather than derived, so a scope Google adds or removes is a
+        // failure to look at rather than one silently missing from every list.
         var all = HealthDataScopes.All;
 
-        Assert.Equal(22, all.Count);
+        Assert.Equal(26, all.Count);
 
         var classified = HealthDataScopes.ReadOnly
             .Concat(HealthDataScopes.WriteOnly)
@@ -43,8 +43,8 @@ public sealed class ScopeClassificationTests
     [Fact]
     public void TheCountsAreTheOnesTheContractStates()
     {
-        Assert.Equal(12, HealthDataScopes.ReadOnly.Count);
-        Assert.Equal(9, HealthDataScopes.WriteOnly.Count);
+        Assert.Equal(14, HealthDataScopes.ReadOnly.Count);
+        Assert.Equal(11, HealthDataScopes.WriteOnly.Count);
         Assert.Equal(HealthDataScopes.CloudPlatform, Assert.Single(HealthDataScopes.Project));
     }
 

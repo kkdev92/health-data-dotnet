@@ -1,6 +1,6 @@
 # Operations
 
-The 25 operations this SDK exposes from Google Health API `v4`, Discovery revision `20261210`.
+The 25 operations this SDK exposes from Google Health API `v4`, Discovery revision `20261216`.
 
 This table is maintained by hand from the committed snapshot. The descriptors it describes are
 generated — they are available at runtime on `HealthDataGeneratedOperations`, and those cannot
@@ -53,12 +53,13 @@ Scope names are shown without the `https://www.googleapis.com/auth/googlehealth.
 The resource names are fixed by Discovery: `users/{user}/profile`, `.../settings`,
 `.../identity`, `.../irnProfile`.
 
-`GetIdentityAsync` accepts any of the twenty-one end-user scopes, `.writeonly` ones included, so a
+`GetIdentityAsync` accepts any of the twenty-five end-user scopes, `.writeonly` ones included, so a
 token provider may answer it with a grant that holds only write scopes. Discovery added
 `location.readonly` and the nine `.writeonly` scopes at revision `20261030`, and the per-method
-reference has listed those ten since it was updated on 2026-11-23. The reference also lists
-`nutrition.readonly`, which Discovery omits. Whether the service accepts a write-only token here has
-not been checked.
+reference has listed those ten since it was updated on 2026-11-23. Revision `20261216` added the
+`pregnancy` and `sexual_health` scopes, read and write, which the reference does not list yet. The
+reference also lists `nutrition.readonly`, which Discovery omits. Whether the service accepts a
+write-only token here has not been checked.
 
 ## `client.Users.DataPoints`
 
@@ -83,15 +84,17 @@ Scope groups:
 
 | Group | Scopes | Used by |
 |---|---|---|
-| read | the ten `.readonly` scopes for data — `activity_and_fitness` · `ecg` · `health_metrics_and_measurements` · `irn` · `location` · `logged_symptoms` · `mindfulness` · `nutrition` · `reproductive_health` · `sleep` — and the seven `.writeonly` scopes of the write group; seventeen in all | `Get`, `List`, `RollUp`, `DailyRollUp`, `Reconcile` |
-| write | `activity_and_fitness` · `health_metrics_and_measurements` · `logged_symptoms` · `mindfulness` · `nutrition` · `reproductive_health` · `sleep`, all `.writeonly` | `Create`, `Patch`, `BatchDelete` |
+| read | the twelve `.readonly` scopes for data — `activity_and_fitness` · `ecg` · `health_metrics_and_measurements` · `irn` · `location` · `logged_symptoms` · `mindfulness` · `nutrition` · `pregnancy` · `reproductive_health` · `sexual_health` · `sleep` — and the nine `.writeonly` scopes of the write group; twenty-one in all | `Get`, `List`, `RollUp`, `DailyRollUp`, `Reconcile` |
+| write | `activity_and_fitness` · `health_metrics_and_measurements` · `logged_symptoms` · `mindfulness` · `nutrition` · `pregnancy` · `reproductive_health` · `sexual_health` · `sleep`, all `.writeonly` | `Create`, `Patch`, `BatchDelete` |
 | TCX | `activity_and_fitness.readonly` **and** `location.readonly` | `ExportExerciseTcx` |
 
 Read operations accept the `.writeonly` scopes as well — Discovery added them at revision
 `20260826` — the three Women's Health `.readonly` scopes arrived at revision `20260909`, and
 `ecg.readonly` and `irn.readonly`, which `List` already accepted, reached the other four at
 revision `20260929`. The per-method reference pages have listed all of them since they were
-updated on 2026-10-01. No operation accepts `location.writeonly` any more;
+updated on 2026-10-01. Revision `20261216` added the `pregnancy` and `sexual_health` scopes, the
+`.readonly` pair to the read group and the `.writeonly` pair to both groups; the reference pages do
+not list them yet. No operation accepts `location.writeonly` any more;
 [authentication.md](authentication.md#scopes) says why.
 
 On `List`, `Reconcile`, `RollUp` and `DailyRollUp`, a caller that holds only a `.writeonly` scope

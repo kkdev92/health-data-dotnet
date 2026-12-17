@@ -252,6 +252,8 @@ public sealed class ScopeRequirementTests
         // users.getIdentity. With nutrition.readonly, which only its per-method page lists, the
         // accepted list is every read and every write scope, so a token granted nothing but a
         // writeonly scope is one a provider may hand over for it. No project scope is among them.
+        // Revision 20261216 added the pregnancy and sexual_health scopes here too, so that still
+        // holds.
         var request = HealthDataTokenRequest.FromDescriptor(HealthDataGeneratedOperations.UsersGetIdentity);
 
         Assert.Equal(HealthDataScopeCombination.AnyOf, request.Scopes.Combination);
@@ -260,6 +262,61 @@ public sealed class ScopeRequirementTests
             [.. request.Scopes.Scopes.Order(StringComparer.Ordinal)]);
         Assert.True(request.Scopes.IsSatisfiedBy([HealthDataScopes.SleepWriteonly]));
         Assert.False(request.Scopes.IsSatisfiedBy([HealthDataScopes.CloudPlatform]));
+    }
+
+    [Fact]
+    public void PregnancyAndSexualHealthScopesAreAcceptedWhereDiscoveryListsThem()
+    {
+        // Discovery revision 20261216 added pregnancy and sexual_health scopes in both directions.
+        // It lists all four on users.getIdentity and on every read of data points, and the two
+        // writeonly ones on create, patch and batchDelete as well. No per-method page lists them
+        // yet, so they reach these descriptors from Discovery alone, and a token granted nothing
+        // but one of them is one a provider may hand over for those operations. Exporting TCX is
+        // not among them.
+        string[] added =
+        [
+            HealthDataScopes.PregnancyReadonly,
+            HealthDataScopes.PregnancyWriteonly,
+            HealthDataScopes.SexualHealthReadonly,
+            HealthDataScopes.SexualHealthWriteonly,
+        ];
+        HealthDataOperationDescriptor[] reads =
+        [
+            HealthDataGeneratedOperations.UsersDataTypesDataPointsList,
+            HealthDataGeneratedOperations.UsersDataTypesDataPointsGet,
+            HealthDataGeneratedOperations.UsersDataTypesDataPointsRollUp,
+            HealthDataGeneratedOperations.UsersDataTypesDataPointsDailyRollUp,
+            HealthDataGeneratedOperations.UsersDataTypesDataPointsReconcile,
+            HealthDataGeneratedOperations.UsersGetIdentity,
+        ];
+        HealthDataOperationDescriptor[] writes =
+        [
+            HealthDataGeneratedOperations.UsersDataTypesDataPointsCreate,
+            HealthDataGeneratedOperations.UsersDataTypesDataPointsPatch,
+            HealthDataGeneratedOperations.UsersDataTypesDataPointsBatchDelete,
+        ];
+
+        foreach (var descriptor in reads)
+        {
+            var request = HealthDataTokenRequest.FromDescriptor(descriptor);
+
+            Assert.All(added, scope => Assert.Contains(scope, request.Scopes.Scopes));
+            Assert.True(request.Scopes.IsSatisfiedBy([HealthDataScopes.SexualHealthReadonly]));
+        }
+
+        foreach (var descriptor in writes)
+        {
+            var request = HealthDataTokenRequest.FromDescriptor(descriptor);
+
+            Assert.Contains(HealthDataScopes.PregnancyWriteonly, request.Scopes.Scopes);
+            Assert.Contains(HealthDataScopes.SexualHealthWriteonly, request.Scopes.Scopes);
+            Assert.False(request.Scopes.IsSatisfiedBy([HealthDataScopes.PregnancyReadonly]));
+        }
+
+        var tcx = HealthDataTokenRequest.FromDescriptor(
+            HealthDataGeneratedOperations.UsersDataTypesDataPointsExportExerciseTcx);
+
+        Assert.All(added, scope => Assert.DoesNotContain(scope, tcx.Scopes.Scopes));
     }
 
     [Fact]

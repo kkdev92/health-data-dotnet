@@ -294,7 +294,7 @@ var tokens = await oauth.ExchangeCodeAsync(code, pkce, cancellationToken);
 
 Scopes come from the Discovery document plus the per-method reference pages, because **no single
 Google source lists them all.** All three were compared on 2026-08-12, every row again on
-2026-12-14 against revision `20261210`:
+2026-12-17 against revision `20261216`:
 
 | Scope | Discovery | Per-method pages | Scopes guide |
 |---|---|---|---|
@@ -302,6 +302,8 @@ Google source lists them all.** All three were compared on 2026-08-12, every row
 | `googlehealth.logged_symptoms.readonly` · `reproductive_health.readonly` | ✅ added at revision `20260909`, on every data point read and `users.getIdentity` | ✅ the same operations, since the pages were updated on 2026-10-01 | ❌ not listed |
 | `googlehealth.mindfulness.readonly` | ✅ added at revision `20260909`, on every data point read and `users.getIdentity` | ✅ the same operations, since the pages were updated on 2026-10-01 | ✅ listed since the release notes of 2026-12-03 |
 | `googlehealth.location.readonly` and the nine `.writeonly` scopes, on `users.getIdentity` | ✅ added at revision `20261030` | ✅ listed since the page was updated on 2026-11-23 | ✅ listed |
+| `googlehealth.pregnancy.readonly` · `sexual_health.readonly` | ✅ added at revision `20261216`, on every data point read and `users.getIdentity` | ❌ not listed yet | ❌ not listed |
+| `googlehealth.pregnancy.writeonly` · `sexual_health.writeonly` | ✅ added at revision `20261216`, on `create`, `patch`, `batchDelete`, every data point read and `users.getIdentity` | ❌ not listed yet | ❌ not listed |
 | `cloud-platform` | ✅ project administration | ✅ | ❌ (not an end-user scope) |
 
 The two sources have omitted each other's scopes in both directions, so an operation's accepted
@@ -315,6 +317,12 @@ every read operation according to their own reference pages, and a scope with no
 scope callers cannot name. Because the Discovery snapshot is a verbatim, hash-checked copy, the
 addition is declared in `spec/v4/semantics.json` rather than edited into the snapshot. These are
 recorded [documentation conflicts](architecture.md#known-documentation-conflicts).
+
+The `pregnancy` and `sexual_health` scopes are the opposite case. Discovery revision `20261216`
+declares them, but neither the reference pages nor the Scopes guide or the release notes mention
+them yet, and no data type on the data types page is available under them. They are generated and
+accepted where Discovery lists them, for the same reason as the union; which data they grant
+access to is not documented yet.
 
 The union reaches only as far as some source still documents a scope. `location.writeonly` was
 generated on the same basis as `nutrition.readonly` after Discovery withdrew it at revision
@@ -331,8 +339,8 @@ scope is which from its name:
 
 ```csharp
 HealthDataScopes.All         // every scope this contract declares
-HealthDataScopes.ReadOnly    // 12 - reads a person's data
-HealthDataScopes.WriteOnly   // 9 - adds, edits or deletes it
+HealthDataScopes.ReadOnly    // 14 - reads a person's data
+HealthDataScopes.WriteOnly   // 11 - adds, edits or deletes it
 HealthDataScopes.Project     // cloud-platform, for the subscriber operations
 ```
 
