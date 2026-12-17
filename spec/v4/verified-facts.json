@@ -15,7 +15,7 @@
     "all is reported as unreadable rather than as a change, since 'no scopes found' is much more",
     "likely to mean the check broke than that Google removed authorization."
   ],
-  "verifiedOn": "2026-12-14",
+  "verifiedOn": "2026-12-17",
   "methods": [
     {
       "operation": "health.users.dataTypes.dataPoints.exportExerciseTcx",

@@ -57,7 +57,7 @@ Only the parent needs rebuilding. A name inside a request **body** is fine as it
 
 The rule is not one you can derive. `list` and `create` are the same path and disagree;
 `pairedDevices.list` has the same shape and is accepted; it is not reads against writes, and it is
-not the URL template. Discovery does not state it either: revision `20261210` describes the parent
+not the URL template. Discovery does not state it either: revision `20261216` describes the parent
 of every operation in the table as taking either `me` or the numeric id, which is not what the
 table records. The table has not been measured again since that wording appeared, and `me` works
 either way. So the generator cannot know the rule and no type here encodes it. The sharp end is
@@ -280,7 +280,7 @@ Results come back **ordered by interval start time, descending**.
 
 `ReconcileAsync` returns `ReconciledDataPoint` values — the merged view across sources. It is a
 **GET** with no side effects despite the `:reconcile` verb, and it accepts the same scopes as the
-other reads: any one of the seventeen in the read group in
+other reads: any one of the twenty-one in the read group in
 [operations.md](operations.md#clientusersdatapoints).
 
 ## Writing

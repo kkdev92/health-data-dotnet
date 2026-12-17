@@ -17,6 +17,29 @@ Dates are UTC, taken from when the packages went to nuget.org.
 
 ## [Unreleased]
 
+### Added
+
+- `HealthDataScopes.PregnancyReadonly`, `PregnancyWriteonly`, `SexualHealthReadonly` and
+  `SexualHealthWriteonly`, which `HealthDataScopes.ReadOnly`, `WriteOnly` and `All` now include.
+  Discovery revision `20261216` declares these four. It accepts the two read scopes on every
+  operation that reads data points, plus `users.getIdentity`, and the two write scopes on those and
+  on `dataPoints.create`, `patch` and `batchDelete`. No Google documentation page mentions them yet
+  — not the Scopes guide, not any per-method reference, not the release notes — and no data type on
+  the data types page is available under them, so they are recorded as Discovery-only, on the same
+  rule the package already applies: an accepted-scope list only causes harm when it is too small,
+  because a provider cannot select a token it is not told about.
+
+### Changed
+
+- Generated from Google Health API `v4`, Discovery revision `20261216`, up from `20261210`. No
+  operation or schema was added or removed. Besides the constants listed under Added, the public
+  API is unchanged.
+- The descriptors of `GetAsync`, `ListAsync`, `ReconcileAsync`, `RollUpAsync`, `DailyRollUpAsync`
+  and `GetIdentityAsync` now offer an `IHealthDataAccessTokenProvider` all four new scopes, and
+  those of `CreateAsync`, `PatchAsync` and `BatchDeleteAsync` the two write scopes, so a grant
+  holding nothing but a new scope an operation offers satisfies it. Whether the live service
+  accepts such a token has not been checked.
+
 ## [0.14.0-alpha] - 2026-12-13
 
 Generated from Google Health API `v4`, Discovery revision `20261210`. The contract and

@@ -234,12 +234,16 @@ static class Kkdev92.HealthData.HealthDataScopes
     const System.String MindfulnessWriteonly
     const System.String NutritionReadonly
     const System.String NutritionWriteonly
+    const System.String PregnancyReadonly
+    const System.String PregnancyWriteonly
     const System.String ProfileReadonly
     const System.String ProfileWriteonly
     const System.String ReproductiveHealthReadonly
     const System.String ReproductiveHealthWriteonly
     const System.String SettingsReadonly
     const System.String SettingsWriteonly
+    const System.String SexualHealthReadonly
+    const System.String SexualHealthWriteonly
     const System.String SleepReadonly
     const System.String SleepWriteonly
 class Kkdev92.HealthData.Http.HealthDataOperationDescriptor
