@@ -1,30 +1,10 @@
 # Documentation
 
-```mermaid
-flowchart TD
-    A["architecture.md<br/><i>why the SDK is shaped this way</i>"]
-    O["operations.md<br/><i>what you can call</i>"]
-    DP["data-points.md<br/><i>the measurement model</i>"]
-    R["runtime.md<br/><i>errors, retry, diagnostics, AOT</i>"]
-    AU["authentication.md<br/><i>getting a token in</i>"]
-    W["webhooks.md<br/><i>receiving notifications</i>"]
-    C["compatibility.md<br/><i>versioning and change</i>"]
-    G["code-generation.md<br/><i>how the contract becomes C#</i>"]
-    D["adr/<br/><i>decisions that are costly to reverse</i>"]
-    RF["references.md<br/><i>every claim traces to here</i>"]
-
-    A --> O
-    O --> DP
-    A --> R
-    A --> AU
-    A --> W
-    A --> C
-    A --> G
-    A -.-> D
-    A -.-> RF
-```
+[HealthData](../README.md) · [Examples](recipes.md) · [Verification notes](verification.md)
 
 ## Where to start
+
+**First request.** [Run the steps sample](../README.md#quick-start), [adapt the C# recipes](recipes.md) or [review live service observations](verification.md).
 
 **Calling the API.** [`authentication.md`](authentication.md) to get a credential in, then
 [`operations.md`](operations.md) for the surface, then [`runtime.md`](runtime.md) for what happens
@@ -32,11 +12,10 @@ when a call fails. If you are reading or writing measurements — which is most 
 [`data-points.md`](data-points.md) covers the union type, the three-part timestamps and the data
 type catalogue.
 
-**Receiving notifications.** [`webhooks.md`](webhooks.md) on its own. It shares the timestamp
-types with the REST client and nothing else: no `HealthDataClient`, no operation descriptors, no
-access tokens. It has an `HttpClient` of its own for fetching Google's keyset, and an endpoint
-secret to compare against — so "no credentials" would be wrong, but they are not the REST client's.
-It can be read without any of the above.
+**Receiving notifications.** [Webhooks](webhooks.md) explains the endpoint
+secret, the keyset request and how to verify a notification. The Webhooks
+package depends on the core package for shared types. The receiver uses its
+own HTTP client and does not need a user OAuth token.
 
 **Deciding whether to depend on this.** [`architecture.md`](architecture.md) and
 [`compatibility.md`](compatibility.md).
@@ -49,6 +28,8 @@ and [`adr/`](adr/README.md) before making a decision that is expensive to undo.
 
 | Document | Owns | Does not cover |
 |---|---|---|
+| [`recipes.md`](recipes.md) | Examples for authentication, data points, TCX and webhooks | Full API reference |
+| [`verification.md`](verification.md) | Observed behavior and deployment constraints | Live service status |
 | [`architecture.md`](architecture.md) | Design intent, package boundaries, the fact/decision distinction, known documentation conflicts | How to use any specific feature |
 | [`operations.md`](operations.md) | Every exposed operation, its scope, retry class and pagination | Credentials, error handling |
 | [`data-points.md`](data-points.md) | The `DataPoint` union, timestamps, filters, roll-ups, the data type catalogue | The operation list itself |
@@ -59,6 +40,3 @@ and [`adr/`](adr/README.md) before making a decision that is expensive to undo.
 | [`code-generation.md`](code-generation.md) | Spec files, generator pipeline, determinism | Runtime behaviour |
 | [`adr/`](adr/README.md) | One decision per record, with the context that forced it | Anything reversible |
 | [`references.md`](references.md) | The primary sources every claim traces to | Anything not checkable |
-
-Nothing is explained in two places. Where a topic touches two documents, one owns the explanation
-and the other links to it.
