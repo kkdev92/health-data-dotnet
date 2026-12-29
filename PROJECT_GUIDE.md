@@ -1,6 +1,8 @@
 # Health Data .NET project guide
 
-Start here before taking action in this project. Read the section for your task: [reporting a problem](#reporting-a-problem), [verifying a change](#verifying-a-change), [development instructions](#development-instructions), or [security and private reports](#security-and-private-reports). Consult this guide again if your task changes.
+Before taking action, read the section for your task. Return here if the task changes.
+
+[Report a problem](#reporting-a-problem) · [Develop](#development-instructions) · [Verify a change](#verifying-a-change) · [Edit documentation](#editing-documentation) · [Report privately](#security-and-private-reports)
 
 ## Reporting a problem
 
@@ -25,6 +27,12 @@ Use the rows that apply to your change when preparing a merge candidate.
 | Logging or model changes | Use synthetic records to check that health data, tokens and identifiers stay out of logs, exceptions and string representations. |
 
 See the [shared contribution guidelines](https://github.com/kkdev92/.github/blob/main/CONTRIBUTING.md) for the two pull request options.
+
+## Editing documentation
+
+Check the [read-only example](samples/ReadSteps.Console/Program.cs) against the scope it requests. Keep measured service behavior in [verification notes](docs/verification.md). Use synthetic data in examples and reports.
+
+Keep the first working example in the README easy to find. Put detailed settings, edge cases and diagnostics in the relevant guide. When a page moves, check links from package descriptions and other guides as well as the README.
 
 ## Development instructions
 
