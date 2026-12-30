@@ -44,6 +44,9 @@ Dates are UTC, taken from when the packages went to nuget.org.
   any other that is not a challenge. `IsVerificationChallenge` threw `InvalidOperationException` on
   it, before the credential or the signature had been looked at, so anyone who could reach the
   endpoint could make it answer `500`.
+- `EnumerateAsync` starts at the page token its request carries, for all seven operations that have
+  it. The token was dropped before the first request, so an enumeration meant to resume began again
+  at the first page and returned records the caller already had.
 
 ## [0.15.0-alpha] - 2026-12-18
 

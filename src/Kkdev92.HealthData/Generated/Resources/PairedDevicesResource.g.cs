@@ -60,14 +60,15 @@ public sealed class PairedDevicesResource
     /// <summary>Enumerates every item returned by health.users.pairedDevices.list, fetching pages as needed.</summary>
     /// <remarks>
     /// Pages are requested lazily. Nothing accumulates the whole result set in memory, so a caller may stop
-    /// at any point.
+    /// at any point. A page token already on the request is where the enumeration starts, so one kept from
+    /// an earlier run resumes it.
     /// </remarks>
     public IAsyncEnumerable<PairedDevice> EnumerateAsync(ListPairedDevicesRequest request, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(request);
 
         return AsyncPageEnumerable.CreateAsync(
-            (pageToken, ct) => ListAsync(request.WithPageToken(pageToken), ct),
+            (pageToken, ct) => ListAsync(pageToken is null ? request : request.WithPageToken(pageToken), ct),
             page => page.PairedDevices,
             page => page.NextPageToken,
             cancellationToken);
