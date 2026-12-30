@@ -349,6 +349,44 @@ public sealed class OAuthTests
             query["scope"]);
     }
 
+    /// <summary>
+    /// A query the endpoint already has is kept, and the parameters follow it.
+    /// </summary>
+    /// <remarks>
+    /// RFC 6749 section 3.1 lets an authorization endpoint have one, and it is where a parameter
+    /// this type has no property for can be put. A second <c>?</c> is not a separator: everything
+    /// after it belonged to the value before it, so <c>client_id</c> never arrived as one.
+    /// </remarks>
+    [Theory]
+    [InlineData("https://accounts.google.com/o/oauth2/v2/auth", null)]
+    [InlineData("https://accounts.google.com/o/oauth2/v2/auth?", null)]
+    [InlineData("https://accounts.google.com/o/oauth2/v2/auth?hd=example.test", "example.test")]
+    [InlineData("https://accounts.google.com/o/oauth2/v2/auth?hd=example.test&", "example.test")]
+    [InlineData("https://accounts.google.com/o/oauth2/v2/auth?hd=a%26b%3Fc", "a&b?c")]
+    [InlineData("http://localhost:9000/auth?hd=example.test#section", "example.test")]
+    public void AQueryOnTheEndpointIsKept(string endpoint, string? hd)
+    {
+        using var httpClient = new HttpClient(new StubTokenHandler());
+        var client = new GoogleOAuthClient(httpClient, new GoogleOAuthOptions
+        {
+            ClientId = Options.ClientId,
+            ClientSecret = Options.ClientSecret,
+            RedirectUri = Options.RedirectUri,
+            AuthorizationEndpoint = new Uri(endpoint),
+        });
+
+        var url = client.CreateAuthorizationUrl(new GoogleAuthorizationUrlOptions { Scopes = [HealthDataScopes.ProfileReadonly] });
+
+        Assert.Equal(new Uri(endpoint).GetLeftPart(UriPartial.Path), url.GetLeftPart(UriPartial.Path));
+        Assert.Empty(url.Fragment);
+
+        var query = HttpUtility.ParseQueryString(url.Query);
+
+        Assert.Equal(hd, query["hd"]);
+        Assert.Equal(Options.ClientId, query["client_id"]);
+        Assert.Equal(hd is null ? 5 : 6, query.Count);
+    }
+
     [Fact]
     public void OfflineAccessAndForcedConsentAreOptional()
     {

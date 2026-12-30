@@ -51,6 +51,9 @@ Dates are UTC, taken from when the packages went to nuget.org.
   to. It ended when the headers arrived, so its duration left out the body, and a body that broke off
   or did not parse was reported as `Ok` with no `error.type`. A timeout and a redirect that was not
   followed are reported as errors too, and a call its caller cancelled is reported as neither.
+- **Authentication**: `CreateAuthorizationUrl` keeps a query that `AuthorizationEndpoint` already
+  has. It added a second `?` after it, so the last parameter of that query swallowed `client_id` and
+  the consent page could not be opened.
 
 ## [0.15.0-alpha] - 2026-12-18
 
