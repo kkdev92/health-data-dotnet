@@ -50,7 +50,10 @@ public sealed class HealthDataAccessToken
     /// <param name="now">The current time.</param>
     /// <param name="skew">How early to treat the token as expired. Defaults to one minute.</param>
     public bool IsExpired(DateTimeOffset now, TimeSpan? skew = null)
-        => ExpiresAtUtc is { } expiry && now >= expiry - (skew ?? TimeSpan.FromMinutes(1));
+
+        // The time left against the skew, rather than now against an earlier expiry. The difference
+        // of two dates always fits, and there is no date a minute before the first one.
+        => ExpiresAtUtc is { } expiry && expiry - now <= (skew ?? TimeSpan.FromMinutes(1));
 
     /// <summary>Returns a description that never contains the token value.</summary>
     public override string ToString()
