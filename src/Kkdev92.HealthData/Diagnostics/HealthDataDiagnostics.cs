@@ -107,7 +107,9 @@ public static class HealthDataDiagnostics
 
         activity.SetTag(HealthDataActivityTags.HttpResponseStatusCode, (int)statusCode);
 
-        if ((int)statusCode >= 400)
+        // Anything but 2xx fails the operation. A redirect that was followed is not seen here, so
+        // one that is seen was not, and the caller gets an exception for it like for a 4xx.
+        if ((int)statusCode is < 200 or > 299)
         {
             // The status code is the error type, per OpenTelemetry convention. The service's
             // message is deliberately not recorded.
@@ -120,7 +122,9 @@ public static class HealthDataDiagnostics
         }
     }
 
-    /// <summary>Records a failure that produced no response.</summary>
+    /// <summary>
+    /// Records a failure other than a failing status: no response, or one that could not be read.
+    /// </summary>
     public static void RecordException(Activity? activity, Exception exception)
     {
         if (activity is null)

@@ -47,6 +47,10 @@ Dates are UTC, taken from when the packages went to nuget.org.
 - `EnumerateAsync` starts at the page token its request carries, for all seven operations that have
   it. The token was dropped before the first request, so an enumeration meant to resume began again
   at the first page and returned records the caller already had.
+- The activity of an operation covers reading and deserializing the response, as it was documented
+  to. It ended when the headers arrived, so its duration left out the body, and a body that broke off
+  or did not parse was reported as `Ok` with no `error.type`. A timeout and a redirect that was not
+  followed are reported as errors too, and a call its caller cancelled is reported as neither.
 
 ## [0.15.0-alpha] - 2026-12-18
 
