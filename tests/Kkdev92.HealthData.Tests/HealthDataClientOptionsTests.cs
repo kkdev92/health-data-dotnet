@@ -1,12 +1,13 @@
 namespace Kkdev92.HealthData.Tests;
 
 /// <summary>
-/// The floor under <see cref="HealthDataClientOptions.BaseAddress"/>.
+/// The floors under <see cref="HealthDataClientOptions"/>.
 /// </summary>
 /// <remarks>
-/// Every request the client sends to this address carries a bearer token for somebody's health
-/// record. The property exists to be overridden, which is exactly why it needs a floor, and the
-/// floor is worth pinning: it was the least-covered code in the assembly.
+/// Every request the client sends to <see cref="HealthDataClientOptions.BaseAddress"/> carries a
+/// bearer token for somebody's health record. The property exists to be overridden, which is
+/// exactly why it needs a floor, and the floor is worth pinning: it was the least-covered code in
+/// the assembly.
 /// </remarks>
 public sealed class HealthDataClientOptionsTests
 {
@@ -71,4 +72,28 @@ public sealed class HealthDataClientOptionsTests
         Assert.DoesNotContain("token=abc", exception.Message, StringComparison.Ordinal);
         Assert.DoesNotContain("frag", exception.Message, StringComparison.Ordinal);
     }
+
+    /// <summary>A bound no error body can be read under is refused where it is written.</summary>
+    /// <remarks>
+    /// It used to be accepted, and then thrown over by the read it was meant for. That is the first
+    /// failing response, so the exception about the bound arrived in place of the one carrying the
+    /// service's status.
+    /// </remarks>
+    [Theory]
+    [InlineData(0)]
+    [InlineData(-1)]
+    [InlineData(int.MinValue)]
+    public void AnErrorBoundThatReadsNothingIsRefused(int bytes)
+    {
+        var exception = Assert.Throws<ArgumentOutOfRangeException>(() => new HealthDataClientOptions
+        {
+            MaxErrorResponseBytes = bytes,
+        });
+
+        Assert.Equal(nameof(HealthDataClientOptions.MaxErrorResponseBytes), exception.ParamName);
+    }
+
+    [Fact]
+    public void AnyPositiveErrorBoundIsAccepted()
+        => Assert.Equal(1, new HealthDataClientOptions { MaxErrorResponseBytes = 1 }.MaxErrorResponseBytes);
 }

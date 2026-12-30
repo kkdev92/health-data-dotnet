@@ -512,6 +512,69 @@ public sealed class RuntimeBehaviourTests
         Assert.Equal(TimeSpan.FromSeconds(12.5), exception.RetryAfter);
     }
 
+    /// <summary>
+    /// A failing status is a <see cref="HealthDataApiException"/> whatever its body looks like.
+    /// </summary>
+    /// <remarks>
+    /// The status is the part a caller can always act on. When the body took a shape the parser did
+    /// not expect, what surfaced was the parser's own exception, which carries no status at all and
+    /// is not the type every example here tells a caller to catch.
+    /// </remarks>
+    [Theory]
+    [InlineData("")]
+    [InlineData("<html>502 Bad Gateway</html>")]
+    [InlineData("\"Bad Gateway\"")]
+    [InlineData("null")]
+    [InlineData("""[{"error":{"code":502}}]""")]
+    [InlineData("""{"error":"invalid_token"}""")]
+    public async Task AFailureWhoseBodyIsNotTheEnvelopeStillReportsItsStatus(string body)
+    {
+        using var handler = FakeHttpMessageHandler.Responding(_ =>
+        {
+            var response = new HttpResponseMessage(HttpStatusCode.BadGateway) { Content = JsonContent.Of(body) };
+            response.Headers.RetryAfter = new System.Net.Http.Headers.RetryConditionHeaderValue(TimeSpan.FromSeconds(7));
+            return response;
+        });
+
+        var client = CreateClient(handler);
+
+        var exception = await Assert.ThrowsAsync<HealthDataApiException>(() => client.Users.GetProfileAsync(
+            new GetProfileRequest { Name = UserName.Me.Profile },
+            TestContext.Current.CancellationToken));
+
+        Assert.Equal(HttpStatusCode.BadGateway, exception.StatusCode);
+        Assert.Equal("health.users.getProfile", exception.OperationId);
+        Assert.Equal(TimeSpan.FromSeconds(7), exception.RetryAfter);
+        Assert.Null(exception.Error);
+        Assert.Null(exception.Reason);
+    }
+
+    /// <summary>So is one whose connection drops while the body is still arriving.</summary>
+    [Fact]
+    public async Task AFailureWhoseBodyStopsPartWayStillReportsItsStatus()
+    {
+        using var handler = FakeHttpMessageHandler.Responding(_ => new HttpResponseMessage(HttpStatusCode.ServiceUnavailable)
+        {
+            Content = new StreamContent(new DroppedStream()),
+        });
+
+        var client = CreateClient(handler);
+
+        var exception = await Assert.ThrowsAsync<HealthDataApiException>(() => client.Users.GetProfileAsync(
+            new GetProfileRequest { Name = UserName.Me.Profile },
+            TestContext.Current.CancellationToken));
+
+        Assert.Equal(HttpStatusCode.ServiceUnavailable, exception.StatusCode);
+        Assert.Null(exception.Error);
+    }
+
+    /// <summary>A body whose connection is gone by the time it is read.</summary>
+    private sealed class DroppedStream : MemoryStream
+    {
+        public override ValueTask<int> ReadAsync(Memory<byte> buffer, CancellationToken cancellationToken = default)
+            => throw new HttpIOException(HttpRequestError.ResponseEnded, "The response ended prematurely.");
+    }
+
     [Fact]
     public async Task CancellationPropagatesIntoTheBodyRead()
     {
