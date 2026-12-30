@@ -245,7 +245,7 @@ early leaks it a byte at a time.
 | Refresh throttle | One minute minimum between forced refreshes |
 | Cache lifetime | Six hours, well inside the 30-day rotation |
 | Fetch fails, keys cached, under 24 hours old | Keep verifying with the cached keys |
-| Fetch fails, keys cached, over 24 hours old | Throw. The keys are no longer evidence of anything |
+| Fetch fails, keys cached, over 24 hours old | Throw. The keys are no longer evidence of anything. Requests that arrive before the next attempt is allowed throw as well |
 | Fetch fails, nothing cached | Throw; there is no safe fallback |
 | The caller cancels | Throw. Cancelling is not a request for an older answer |
 | Signature unverifiable for any reason | **Reject.** Fail closed, always |

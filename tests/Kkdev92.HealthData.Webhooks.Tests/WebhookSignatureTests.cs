@@ -191,6 +191,119 @@ public sealed class WebhookSignatureTests
     }
 
     /// <summary>
+    /// Every caller is refused once the keys are past the limit, not only the one that asked.
+    /// </summary>
+    /// <remarks>
+    /// The throttle between attempts answered the callers after it from the cache, whatever the age
+    /// of what was in it. So the limit held for one request a minute, and the rest were verified
+    /// against the keys it exists to retire.
+    /// </remarks>
+    [Fact]
+    public async Task KeysPastTheLimitAreRefusedBetweenAttemptsToo()
+    {
+        using var key = new TinkTestKey(1);
+        var handler = new KeysetHandler(() => key.ToKeysetJson());
+
+        var time = new FakeTimeProvider(new DateTimeOffset(2026, 8, 10, 12, 0, 0, TimeSpan.Zero));
+        using var provider = new HealthDataWebhookKeyProvider(new HttpClient(handler), timeProvider: time);
+        var verifier = new HealthDataWebhookSignatureVerifier(provider);
+
+        var payload = Encoding.UTF8.GetBytes(NotificationJson);
+        var signature = key.Sign(payload);
+
+        Assert.True((await verifier.VerifyAsync(payload, signature, TestContext.Current.CancellationToken)).IsValid);
+
+        handler.Fail = true;
+        time.Advance(TimeSpan.FromHours(25));
+
+        // The first of these asks and is told no. The others arrive inside the minute that follows.
+        for (var i = 0; i < 5; i++)
+        {
+            var thrown = await Assert.ThrowsAsync<HttpRequestException>(() =>
+                verifier.VerifyAsync(payload, signature, TestContext.Current.CancellationToken));
+
+            // The ones that did not ask still say what the one that did ran into.
+            Assert.Equal(i > 0, thrown.InnerException is HttpRequestException);
+            time.Advance(TimeSpan.FromSeconds(10));
+        }
+
+        // Refusing them costs no extra request: the throttle is as it was.
+        Assert.Equal(2, handler.Requests);
+
+        // And it is over as soon as an attempt succeeds.
+        handler.Fail = false;
+        time.Advance(TimeSpan.FromMinutes(1));
+
+        Assert.True((await verifier.VerifyAsync(payload, signature, TestContext.Current.CancellationToken)).IsValid);
+        Assert.True((await verifier.VerifyAsync(payload, signature, TestContext.Current.CancellationToken)).IsValid);
+        Assert.Equal(3, handler.Requests);
+    }
+
+    /// <summary>
+    /// An attempt that was cancelled confirms nothing, so it does not buy the old keys a minute.
+    /// </summary>
+    [Fact]
+    public async Task ACancelledAttemptDoesNotExtendKeysPastTheLimit()
+    {
+        using var key = new TinkTestKey(1);
+        var handler = new KeysetHandler(() => key.ToKeysetJson());
+
+        var time = new FakeTimeProvider(new DateTimeOffset(2026, 8, 10, 12, 0, 0, TimeSpan.Zero));
+        using var provider = new HealthDataWebhookKeyProvider(new HttpClient(handler), timeProvider: time);
+        var verifier = new HealthDataWebhookSignatureVerifier(provider);
+
+        var payload = Encoding.UTF8.GetBytes(NotificationJson);
+        var signature = key.Sign(payload);
+
+        Assert.True((await verifier.VerifyAsync(payload, signature, TestContext.Current.CancellationToken)).IsValid);
+        time.Advance(TimeSpan.FromHours(25));
+
+        using (var cancellation = new CancellationTokenSource())
+        {
+            handler.CancelFrom = cancellation;
+
+            await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
+                verifier.VerifyAsync(payload, signature, cancellation.Token));
+
+            handler.CancelFrom = null;
+        }
+
+        await Assert.ThrowsAsync<HttpRequestException>(() =>
+            verifier.VerifyAsync(payload, signature, TestContext.Current.CancellationToken));
+
+        time.Advance(TimeSpan.FromMinutes(1));
+
+        Assert.True((await verifier.VerifyAsync(payload, signature, TestContext.Current.CancellationToken)).IsValid);
+    }
+
+    /// <summary>
+    /// The limit is about keys an attempt failed to confirm, not about their age alone.
+    /// </summary>
+    /// <remarks>
+    /// An interval longer than the limit leaves a stretch in which no attempt is allowed. Refusing
+    /// there would turn that configuration into an outage nothing had caused.
+    /// </remarks>
+    [Fact]
+    public async Task KeysNoAttemptHasFailedToConfirmAreStillUsed()
+    {
+        using var key = new TinkTestKey(1);
+        var handler = new KeysetHandler(() => key.ToKeysetJson());
+
+        var time = new FakeTimeProvider(new DateTimeOffset(2026, 8, 10, 12, 0, 0, TimeSpan.Zero));
+        using var provider = new HealthDataWebhookKeyProvider(
+            new HttpClient(handler), minimumRefreshInterval: TimeSpan.FromHours(48), timeProvider: time);
+        var verifier = new HealthDataWebhookSignatureVerifier(provider);
+
+        var payload = Encoding.UTF8.GetBytes(NotificationJson);
+
+        Assert.True((await verifier.VerifyAsync(payload, key.Sign(payload), TestContext.Current.CancellationToken)).IsValid);
+        time.Advance(TimeSpan.FromHours(30));
+
+        Assert.True((await verifier.VerifyAsync(payload, key.Sign(payload), TestContext.Current.CancellationToken)).IsValid);
+        Assert.Equal(1, handler.Requests);
+    }
+
+    /// <summary>
     /// A caller that cancels is not answered with cached keys.
     /// </summary>
     /// <remarks>
