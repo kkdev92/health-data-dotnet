@@ -52,7 +52,10 @@ public static class UriTemplate
     /// <param name="template">The path template, relative to the service root.</param>
     /// <param name="values">Path parameter values keyed by their wire names.</param>
     /// <returns>The expanded, escaped relative path.</returns>
-    /// <exception cref="ArgumentException">The template is malformed.</exception>
+    /// <exception cref="ArgumentException">
+    /// The template is malformed, or a value puts a segment of <c>.</c> or <c>..</c> in the path,
+    /// which a URL reads as a step to another resource.
+    /// </exception>
     /// <exception cref="InvalidOperationException">A referenced parameter has no value.</exception>
     public static string Expand(string template, IReadOnlyDictionary<string, string> values)
     {
@@ -104,7 +107,21 @@ public static class UriTemplate
             index = close + 1;
         }
 
-        return result.ToString();
+        var path = result.ToString();
+
+        // A generated name refuses these before it gets here. This is the last place that sees the
+        // path as written rather than as a URL resolves it, so a value that arrived as a plain
+        // string is held to the same rule. The value stays out of the message: a path segment here
+        // can be a person's id.
+        if (DotSegments.AppearIn(path))
+        {
+            throw new ArgumentException(
+                $"A value for path template '{template}' has a segment of '.' or '..', which a URL "
+                + "reads as a step to another resource.",
+                nameof(values));
+        }
+
+        return path;
     }
 
     /// <summary>

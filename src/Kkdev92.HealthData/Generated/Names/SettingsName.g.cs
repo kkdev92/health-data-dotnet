@@ -13,6 +13,7 @@
 
 using System.Diagnostics.CodeAnalysis;
 using System.Text.RegularExpressions;
+using Kkdev92.HealthData.Http;
 
 namespace Kkdev92.HealthData.Names;
 
@@ -36,7 +37,10 @@ public sealed partial record SettingsName
 
     /// <summary>Parses the wire form of a SettingsName.</summary>
     /// <param name="value">A name of the form <c>users/{userId}/settings</c>.</param>
-    /// <exception cref="FormatException">The value does not match the pattern the service requires.</exception>
+    /// <exception cref="FormatException">
+    /// The value does not match the pattern the service requires, or one of its ids is <c>.</c> or
+    /// <c>..</c>, which a URL reads as a step to another resource.
+    /// </exception>
     public static SettingsName Parse(string value)
     {
         ArgumentNullException.ThrowIfNull(value);
@@ -47,6 +51,12 @@ public sealed partial record SettingsName
                 $"'{value}' is not a SettingsName. The service requires the form users/{{userId}}/settings, matching {Pattern}.");
         }
 
+        if (DotSegments.AppearIn(value))
+        {
+            throw new FormatException(
+                $"'{value}' is not a SettingsName. A URL reads an id of '.' or '..' as a step to another resource, so neither can name one.");
+        }
+
         return new SettingsName(value);
     }
 
@@ -54,7 +64,7 @@ public sealed partial record SettingsName
     /// <remarks>For a name from somewhere unverified. A name this SDK built always parses.</remarks>
     public static bool TryParse([NotNullWhen(true)] string? value, [NotNullWhen(true)] out SettingsName? name)
     {
-        if (value is null || !Matcher.IsMatch(value))
+        if (value is null || !Matcher.IsMatch(value) || DotSegments.AppearIn(value))
         {
             name = null;
             return false;

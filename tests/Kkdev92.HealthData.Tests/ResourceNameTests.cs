@@ -87,6 +87,74 @@ public sealed class ResourceNameTests
         Assert.Throws<FormatException>(() => UserName.From("a/b"));
     }
 
+    /// <summary>
+    /// No position in any name takes an id that a URL would read as a step to another resource.
+    /// </summary>
+    /// <remarks>
+    /// The pattern accepts both: <c>[^/]+</c> is anything without a slash. A URL then removes them
+    /// before the request is sent, so <c>subscriptions/..</c> addressed the subscriber, and deleting
+    /// it asked for that instead. Every generated name is checked, at every id it has.
+    /// </remarks>
+    [Theory]
+    [InlineData(".")]
+    [InlineData("..")]
+    public void NoNameTakesADotSegmentForAnId(string id)
+    {
+        var refused = 0;
+
+        foreach (var type in typeof(UserName).Assembly.GetExportedTypes().Where(t => t.Namespace == typeof(UserName).Namespace))
+        {
+            var pattern = (string)type.GetField(nameof(UserName.Pattern))!.GetRawConstantValue()!;
+
+            // The id token has a slash inside it, so it is replaced before the pattern is split.
+            var parts = pattern.Trim('^', '$').Replace("[^/]+", "*", StringComparison.Ordinal).Split('/');
+
+            for (var position = 0; position < parts.Length; position++)
+            {
+                if (parts[position] != "*")
+                {
+                    continue;
+                }
+
+                var name = string.Join('/', parts.Select((part, i) => part != "*" ? part : i == position ? id : "x"));
+                object?[] arguments = [name, null];
+
+                Assert.False((bool)type.GetMethod(nameof(UserName.TryParse))!.Invoke(null, arguments)!, name);
+                Assert.Null(arguments[1]);
+                refused++;
+            }
+        }
+
+        // Every id of the eleven names, which have one to three each.
+        Assert.Equal(18, refused);
+    }
+
+    [Theory]
+    [InlineData(".")]
+    [InlineData("..")]
+    public void ABuilderRefusesADotSegmentAndSaysWhy(string id)
+    {
+        Assert.Throws<FormatException>(() => UserName.From(id));
+        Assert.Throws<FormatException>(() => UserName.Me.DataType(id));
+        Assert.Throws<FormatException>(() => UserName.Me.DataType("steps").DataPoint(id));
+        Assert.Throws<FormatException>(() => DataPointName.Parse($"users/me/dataTypes/{id}/dataPoints/abc"));
+
+        var thrown = Assert.Throws<FormatException>(() => ProjectName.From("p").Subscriber("s").Subscription(id));
+
+        // Not that it fails the pattern, because it does not.
+        Assert.DoesNotContain(SubscriptionName.Pattern, thrown.Message, StringComparison.Ordinal);
+        Assert.Contains("another resource", thrown.Message, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("...")]
+    [InlineData(".hidden")]
+    [InlineData("a.")]
+    [InlineData("a..b")]
+    [InlineData("%2e%2e")]
+    public void DotsInsideAnIdAreOrdinaryCharacters(string id)
+        => Assert.Equal($"users/me/dataTypes/{id}", UserName.Me.DataType(id).ToString());
+
     [Fact]
     public void AnEmptyIdIsRejected()
     {

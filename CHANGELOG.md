@@ -31,6 +31,11 @@ Dates are UTC, taken from when the packages went to nuget.org.
 - `HealthDataClientOptions.MaxErrorResponseBytes` refuses zero and negative values where they are
   set. They were accepted, and the first failing response then threw `ArgumentOutOfRangeException`
   in place of its status.
+- A resource name refuses an id of `.` or `..`. A URL reads those as this level and the one above and
+  drops them before the request is sent, so the request went to a different resource: deleting
+  `projects/p/subscribers/s/subscriptions/..` sent the delete to the subscriber. `Parse` and the
+  builders now throw `FormatException`, `TryParse` returns `false`, and `UriTemplate.Expand` throws
+  `ArgumentException`. Dots anywhere else in an id are unaffected.
 
 ## [0.15.0-alpha] - 2026-12-18
 
