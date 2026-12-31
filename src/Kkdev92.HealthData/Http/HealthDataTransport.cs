@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Net.Http.Headers;
 using System.Text.Json;
 using System.Text.Json.Serialization.Metadata;
@@ -38,24 +39,33 @@ public sealed class HealthDataTransport(HttpClient httpClient, HealthDataClientO
     {
         ArgumentNullException.ThrowIfNull(responseTypeInfo);
 
-        using var response = await SendCoreAsync(descriptor, relativeUri, content, cancellationToken)
+        using var activity = StartOperation(descriptor);
+        using var response = await SendCoreAsync(descriptor, relativeUri, content, activity, cancellationToken)
             .ConfigureAwait(false);
 
-        var stream = await response.Content.ReadAsStreamAsync(cancellationToken).ConfigureAwait(false);
-
-        TResponse? value;
-
-        await using (stream.ConfigureAwait(false))
+        try
         {
-            value = await JsonSerializer
-                .DeserializeAsync(stream, responseTypeInfo, cancellationToken)
-                .ConfigureAwait(false);
-        }
+            var stream = await response.Content.ReadAsStreamAsync(cancellationToken).ConfigureAwait(false);
 
-        // A success status with a null body means the service sent literal `null`, which no
-        // operation in this contract does. Surfacing it as an API exception is more useful than
-        // returning null from a non-nullable signature.
-        return value ?? throw new HealthDataApiException(response.StatusCode, descriptor.Id);
+            TResponse? value;
+
+            await using (stream.ConfigureAwait(false))
+            {
+                value = await JsonSerializer
+                    .DeserializeAsync(stream, responseTypeInfo, cancellationToken)
+                    .ConfigureAwait(false);
+            }
+
+            // A success status with a null body means the service sent literal `null`, which no
+            // operation in this contract does. Surfacing it as an API exception is more useful than
+            // returning null from a non-nullable signature.
+            return value ?? throw new HealthDataApiException(response.StatusCode, descriptor.Id);
+        }
+        catch (Exception ex)
+        {
+            RecordFailure(activity, ex, cancellationToken);
+            throw;
+        }
     }
 
     /// <summary>Sends a request that returns no meaningful body.</summary>
@@ -65,7 +75,8 @@ public sealed class HealthDataTransport(HttpClient httpClient, HealthDataClientO
         HttpContent? content,
         CancellationToken cancellationToken)
     {
-        using var response = await SendCoreAsync(descriptor, relativeUri, content, cancellationToken)
+        using var activity = StartOperation(descriptor);
+        using var response = await SendCoreAsync(descriptor, relativeUri, content, activity, cancellationToken)
             .ConfigureAwait(false);
     }
 
@@ -82,14 +93,23 @@ public sealed class HealthDataTransport(HttpClient httpClient, HealthDataClientO
     {
         ArgumentNullException.ThrowIfNull(destination);
 
-        using var response = await SendCoreAsync(descriptor, relativeUri, content: null, cancellationToken)
+        using var activity = StartOperation(descriptor);
+        using var response = await SendCoreAsync(descriptor, relativeUri, content: null, activity, cancellationToken)
             .ConfigureAwait(false);
 
-        var stream = await response.Content.ReadAsStreamAsync(cancellationToken).ConfigureAwait(false);
-
-        await using (stream.ConfigureAwait(false))
+        try
         {
-            await stream.CopyToAsync(destination, cancellationToken).ConfigureAwait(false);
+            var stream = await response.Content.ReadAsStreamAsync(cancellationToken).ConfigureAwait(false);
+
+            await using (stream.ConfigureAwait(false))
+            {
+                await stream.CopyToAsync(destination, cancellationToken).ConfigureAwait(false);
+            }
+        }
+        catch (Exception ex)
+        {
+            RecordFailure(activity, ex, cancellationToken);
+            throw;
         }
     }
 
@@ -114,26 +134,54 @@ public sealed class HealthDataTransport(HttpClient httpClient, HealthDataClientO
         return content;
     }
 
+    private Uri BaseAddress => _httpClient.BaseAddress ?? _options.BaseAddress;
+
+    /// <summary>Starts the activity a whole operation runs under.</summary>
+    /// <remarks>
+    /// Owned by the method the caller awaits rather than by <see cref="SendCoreAsync"/>, which
+    /// returns as soon as the headers are in. Most of a large page is still to come then, and an
+    /// activity that ended there would report the time of the headers and miss a body that failed.
+    /// </remarks>
+    private Activity? StartOperation(HealthDataOperationDescriptor descriptor)
+    {
+        ArgumentNullException.ThrowIfNull(descriptor);
+
+        return HealthDataDiagnostics.StartOperation(descriptor, BaseAddress);
+    }
+
+    /// <summary>Records what ended an operation, unless it was the caller.</summary>
+    /// <remarks>
+    /// A caller that cancels has not seen a failure, and has not seen a success either, whatever the
+    /// headers said before the body was abandoned. Only the caller's own token says that is what
+    /// happened: <see cref="HttpClient.Timeout"/> arrives as the same exception type.
+    /// </remarks>
+    private static void RecordFailure(Activity? activity, Exception exception, CancellationToken cancellationToken)
+    {
+        if (exception is OperationCanceledException && cancellationToken.IsCancellationRequested)
+        {
+            activity?.SetStatus(ActivityStatusCode.Unset);
+            return;
+        }
+
+        HealthDataDiagnostics.RecordException(activity, exception);
+    }
+
     private async Task<HttpResponseMessage> SendCoreAsync(
         HealthDataOperationDescriptor descriptor,
         string relativeUri,
         HttpContent? content,
+        Activity? activity,
         CancellationToken cancellationToken)
     {
-        ArgumentNullException.ThrowIfNull(descriptor);
         ArgumentException.ThrowIfNullOrEmpty(relativeUri);
 
-        var baseAddress = _httpClient.BaseAddress ?? _options.BaseAddress;
-
-        using var request = new HttpRequestMessage(descriptor.Method, new Uri(baseAddress, ApplySystemParameters(relativeUri)))
+        using var request = new HttpRequestMessage(descriptor.Method, new Uri(BaseAddress, ApplySystemParameters(relativeUri)))
         {
             Content = content,
         };
 
         request.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
         request.SetHealthDataOperation(descriptor);
-
-        using var activity = HealthDataDiagnostics.StartOperation(descriptor, baseAddress);
 
         HttpResponseMessage response;
 
@@ -143,9 +191,9 @@ public sealed class HealthDataTransport(HttpClient httpClient, HealthDataClientO
                 .SendAsync(request, HttpCompletionOption.ResponseHeadersRead, cancellationToken)
                 .ConfigureAwait(false);
         }
-        catch (Exception ex) when (ex is not OperationCanceledException)
+        catch (Exception ex)
         {
-            HealthDataDiagnostics.RecordException(activity, ex);
+            RecordFailure(activity, ex, cancellationToken);
             throw;
         }
 

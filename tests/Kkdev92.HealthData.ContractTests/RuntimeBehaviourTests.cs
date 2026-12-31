@@ -449,6 +449,164 @@ public sealed class RuntimeBehaviourTests
     }
 
     /// <summary>
+    /// The activity is still running while the body is being read, and ends when that does.
+    /// </summary>
+    /// <remarks>
+    /// It ended with the headers, so the part of a call that grows with the size of the answer was
+    /// the part no trace showed.
+    /// </remarks>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task TheActivityCoversReadingTheBody(bool download)
+    {
+        using var scope = new ActivityScope();
+        using var body = new GatedStream("{}"u8.ToArray());
+        using var handler = FakeHttpMessageHandler.Responding(_ => new HttpResponseMessage(HttpStatusCode.OK)
+        {
+            Content = new StreamContent(body),
+        });
+
+        var call = Call(CreateClient(handler), download, TestContext.Current.CancellationToken);
+
+        await body.Reading.WaitAsync(TestContext.Current.CancellationToken);
+        Assert.Empty(scope.Captured);
+
+        body.Release();
+        await call;
+
+        Assert.Equal(ActivityStatusCode.Ok, Assert.Single(scope.Captured).Status);
+    }
+
+    /// <summary>
+    /// A response whose headers said 200 and whose body then failed is recorded as a failure.
+    /// </summary>
+    [Fact]
+    public async Task TheActivityRecordsABodyThatFails()
+    {
+        await AssertRecorded<System.Text.Json.JsonException>(new MemoryStream("<html>"u8.ToArray()), download: false);
+        await AssertRecorded<HttpIOException>(new DroppedStream(), download: false);
+        await AssertRecorded<HttpIOException>(new DroppedStream(), download: true);
+
+        // Literal null, which the transport refuses itself.
+        await AssertRecorded<HealthDataApiException>(new MemoryStream("null"u8.ToArray()), download: false);
+
+        static async Task AssertRecorded<TException>(Stream body, bool download)
+            where TException : Exception
+        {
+            using var scope = new ActivityScope();
+            using var handler = FakeHttpMessageHandler.Responding(_ => new HttpResponseMessage(HttpStatusCode.OK)
+            {
+                Content = new StreamContent(body),
+            });
+
+            await Assert.ThrowsAsync<TException>(() =>
+                Call(CreateClient(handler), download, TestContext.Current.CancellationToken));
+
+            var activity = Assert.Single(scope.Captured);
+
+            Assert.Equal(ActivityStatusCode.Error, activity.Status);
+            Assert.Equal(typeof(TException).FullName, activity.GetTagItem(HealthDataActivityTags.ErrorType));
+
+            // The status did arrive, and saying so is what tells this from a connection that failed.
+            Assert.Equal(200, activity.GetTagItem(HealthDataActivityTags.HttpResponseStatusCode));
+        }
+    }
+
+    /// <summary>
+    /// A redirect nobody followed is an exception to the caller, so it is not a success in a trace.
+    /// </summary>
+    [Fact]
+    public async Task TheActivityRecordsARedirectThatWasNotFollowed()
+    {
+        using var scope = new ActivityScope();
+        using var handler = FakeHttpMessageHandler.Responding(HttpStatusCode.Found, string.Empty);
+
+        await Assert.ThrowsAsync<HealthDataApiException>(() =>
+            Call(CreateClient(handler), download: false, TestContext.Current.CancellationToken));
+
+        var activity = Assert.Single(scope.Captured);
+
+        Assert.Equal(ActivityStatusCode.Error, activity.Status);
+        Assert.Equal("302", activity.GetTagItem(HealthDataActivityTags.ErrorType));
+    }
+
+    /// <summary>
+    /// The caller giving up and the client giving up are the same exception type and not the same
+    /// outcome.
+    /// </summary>
+    [Fact]
+    public async Task TheActivityTellsATimeoutFromACancellation()
+    {
+        using (var scope = new ActivityScope())
+        using (var cts = new CancellationTokenSource())
+        using (var handler = FakeHttpMessageHandler.Responding(_ => new HttpResponseMessage(HttpStatusCode.OK)
+        {
+            Content = new StreamContent(new BlockingStream(cts)),
+        }))
+        {
+            await Assert.ThrowsAnyAsync<OperationCanceledException>(() => Call(CreateClient(handler), download: false, cts.Token));
+
+            // Not a failure, and not the success the headers had announced.
+            var activity = Assert.Single(scope.Captured);
+            Assert.Equal(ActivityStatusCode.Unset, activity.Status);
+            Assert.Null(activity.GetTagItem(HealthDataActivityTags.ErrorType));
+        }
+
+        using (var scope = new ActivityScope())
+        using (var handler = new FakeHttpMessageHandler(async (_, cancellationToken) =>
+        {
+            await Task.Delay(Timeout.Infinite, cancellationToken);
+            throw new InvalidOperationException("unreachable");
+        }))
+        using (var httpClient = new HttpClient(handler)
+        {
+            BaseAddress = HealthDataApiMetadata.DefaultBaseAddress,
+            Timeout = TimeSpan.FromMilliseconds(50),
+        })
+        {
+            await Assert.ThrowsAsync<TaskCanceledException>(() =>
+                Call(new HealthDataClient(httpClient), download: false, TestContext.Current.CancellationToken));
+
+            var activity = Assert.Single(scope.Captured);
+            Assert.Equal(ActivityStatusCode.Error, activity.Status);
+            Assert.Equal(typeof(TaskCanceledException).FullName, activity.GetTagItem(HealthDataActivityTags.ErrorType));
+        }
+    }
+
+    /// <summary>One call that parses its response, or one that copies it.</summary>
+    private static Task Call(HealthDataClient client, bool download, CancellationToken cancellationToken)
+        => download
+            ? client.Users.DataPoints.ExportExerciseTcxAsync(
+                new ExportExerciseTcxRequest { Name = UserName.Me.DataType("exercise").DataPoint("abc") }, new MemoryStream(), cancellationToken)
+            : client.Users.GetProfileAsync(new GetProfileRequest { Name = UserName.Me.Profile }, cancellationToken);
+
+    /// <summary>A body whose first read waits until the test lets it go.</summary>
+    private sealed class GatedStream(byte[] body) : MemoryStream(body)
+    {
+        private readonly TaskCompletionSource _reading = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        private readonly TaskCompletionSource _released = new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+        public Task Reading => _reading.Task;
+
+        public void Release() => _released.TrySetResult();
+
+        public override async ValueTask<int> ReadAsync(Memory<byte> buffer, CancellationToken cancellationToken = default)
+        {
+            _reading.TrySetResult();
+            await _released.Task.WaitAsync(cancellationToken);
+            return await base.ReadAsync(buffer, cancellationToken);
+        }
+
+        public override async Task CopyToAsync(Stream destination, int bufferSize, CancellationToken cancellationToken)
+        {
+            _reading.TrySetResult();
+            await _released.Task.WaitAsync(cancellationToken);
+            await base.CopyToAsync(destination, bufferSize, cancellationToken);
+        }
+    }
+
+    /// <summary>
     /// A <c>Retry-After</c> sent as an HTTP-date becomes a duration measured from now.
     /// </summary>
     /// <remarks>

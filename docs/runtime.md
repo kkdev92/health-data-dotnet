@@ -271,6 +271,15 @@ and outlives it — it covers reading and deserializing the response, not just t
 that .NET's built-in HTTP instrumentation does record the request URI, which for this API embeds a
 user identifier; configure it accordingly.
 
+Its status says how the call ended for the caller:
+
+| The call | Status | `error.type` |
+|---|---|---|
+| returned | `Ok` | |
+| failed on a status outside 2xx | `Error` | the status code |
+| failed on anything else: the connection, a timeout, a body that broke off or did not parse | `Error` | the exception's type |
+| was cancelled by the caller's token | `Unset` | |
+
 ## Response size
 
 `PrettyPrintResponses` defaults to `false`, which sends `prettyPrint=false`. Google's server-side
