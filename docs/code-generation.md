@@ -141,20 +141,20 @@ artifact a diff can show.
 ```mermaid
 sequenceDiagram
     autonumber
-    participant CI as spec-check, weekly
+    participant CI as spec-check, daily
     participant G as Google Discovery
     participant H as Human
     participant R as Repository
 
     CI->>G: fetch the current document
-    CI->>CI: compare revision with the snapshot
-    alt revision moved
+    CI->>CI: compare the contract with the snapshot
+    alt the contract moved
         CI->>H: open an issue, never a commit
         H->>R: codegen fetch
         H->>R: codegen diff — additive or breaking?
         H->>R: codegen generate
         H->>R: review the generated diff, then merge
-    else unchanged
+    else unchanged, or only its revision moved
         CI-->>CI: done
     end
 ```

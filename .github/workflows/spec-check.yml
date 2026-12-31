@@ -93,7 +93,7 @@ jobs:
             const diff = fs.readFileSync('diff.txt', 'utf8');
             const title = 'Google Health API contract change detected';
 
-            // The label is how this workflow finds its own issue next week, so it cannot be
+            // The label is how this workflow finds its own issue the next day, so it cannot be
             // assumed to exist on a repository that has never run it. Creating one that is
             // already there answers 422, which is the success case here.
             try {
@@ -107,7 +107,7 @@ jobs:
             } catch (error) {
               // 422 covers every validation failure, not only "already exists" — an invalid colour
               // or a name too long land there too, and swallowing those would leave the workflow
-              // creating an issue nothing can find next week.
+              // creating an issue nothing can find the next day.
               const existing = error.status === 422
                 && (error.response?.data?.errors ?? []).some(e => e.code === 'already_exists');
 
@@ -145,8 +145,13 @@ jobs:
 
               // Say it once. This runs daily, and drift lasts until somebody acts on it, so
               // repeating an identical report every morning is how a useful check becomes one
-              // people filter out. Compare against what was last said on this thread and stay
-              // quiet unless the contract moved again.
+              // people filter out. Compare against what this check last said and stay quiet unless
+              // the contract moved again. The last comment may not be this check's: the other check
+              // reports on the same thread, and people answer there. A check's reports all open with
+              // the same line.
+              //
+              // The revision is a date that Google moves on almost every day, also when nothing else
+              // changed, so it does not count as a change here.
               const comments = await github.paginate(github.rest.issues.listComments, {
                 owner: context.repo.owner,
                 repo: context.repo.repo,
@@ -154,9 +159,13 @@ jobs:
                 per_page: 100,
               });
 
-              const lastSaid = comments.length > 0 ? comments[comments.length - 1].body : issue.body;
+              const opening = body.split('\n')[0];
+              const findings = text => (text ?? '').replace(/^revision: .*$/m, '').trim();
+              const lastSaid = [issue, ...comments]
+                .map(said => findings(said.body))
+                .findLast(said => said.startsWith(opening));
 
-              if ((lastSaid ?? '').trim() === body.trim()) {
+              if (lastSaid === findings(body)) {
                 core.info(`Already reported on #${issue.number}; nothing new to say.`);
                 return;
               }
@@ -231,8 +240,8 @@ jobs:
             const report = fs.readFileSync('facts.txt', 'utf8');
             const title = 'Google Health API documentation no longer states a recorded fact';
 
-            // Same label as the Discovery check, so both land on one thread rather than
-            // accumulating a pair of issues every week.
+            // Same label as the Discovery check, so both land on one thread rather than on a pair
+            // of issues.
             try {
               await github.rest.issues.createLabel({
                 owner: context.repo.owner,
@@ -277,8 +286,10 @@ jobs:
 
               // Say it once. This runs daily, and drift lasts until somebody acts on it, so
               // repeating an identical report every morning is how a useful check becomes one
-              // people filter out. Compare against what was last said on this thread and stay
-              // quiet unless the contract moved again.
+              // people filter out. Compare against what this check last said and stay quiet unless
+              // the contract moved again. The last comment may not be this check's: the other check
+              // reports on the same thread, and people answer there. A check's reports all open with
+              // the same line.
               const comments = await github.paginate(github.rest.issues.listComments, {
                 owner: context.repo.owner,
                 repo: context.repo.repo,
@@ -286,9 +297,12 @@ jobs:
                 per_page: 100,
               });
 
-              const lastSaid = comments.length > 0 ? comments[comments.length - 1].body : issue.body;
+              const opening = body.split('\n')[0];
+              const lastSaid = [issue, ...comments]
+                .map(said => (said.body ?? '').trim())
+                .findLast(said => said.startsWith(opening));
 
-              if ((lastSaid ?? '').trim() === body.trim()) {
+              if (lastSaid === body.trim()) {
                 core.info(`Already reported on #${issue.number}; nothing new to say.`);
                 return;
               }

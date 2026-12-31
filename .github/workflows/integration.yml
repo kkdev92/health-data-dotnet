@@ -14,7 +14,7 @@ name: integration
 #
 # This is the only check that reads what Google *does*. What it *says* — the Discovery document
 # and the per-method reference pages — is watched by spec-check, which needs no credentials and
-# still runs weekly. The gap this one covers is behaviour that changed while the documentation
+# runs daily. The gap this one covers is behaviour that changed while the documentation
 # stood still.
 #
 # Note that the errors catalog defines API_PRIVATE_PREVIEW_ACCESS_DENIED, so this may not be
