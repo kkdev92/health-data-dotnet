@@ -96,14 +96,15 @@ public sealed class SubscribersResource
     /// <summary>Enumerates every item returned by health.projects.subscribers.list, fetching pages as needed.</summary>
     /// <remarks>
     /// Pages are requested lazily. Nothing accumulates the whole result set in memory, so a caller may stop
-    /// at any point.
+    /// at any point. A page token already on the request is where the enumeration starts, so one kept from
+    /// an earlier run resumes it.
     /// </remarks>
     public IAsyncEnumerable<Subscriber> EnumerateAsync(ListSubscribersRequest request, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(request);
 
         return AsyncPageEnumerable.CreateAsync(
-            (pageToken, ct) => ListAsync(request.WithPageToken(pageToken), ct),
+            (pageToken, ct) => ListAsync(pageToken is null ? request : request.WithPageToken(pageToken), ct),
             page => page.Subscribers,
             page => page.NextPageToken,
             cancellationToken);

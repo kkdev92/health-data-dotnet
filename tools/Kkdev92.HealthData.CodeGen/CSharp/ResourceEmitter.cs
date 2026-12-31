@@ -418,7 +418,8 @@ internal sealed class ResourceEmitter(ApiContract contract, IReadOnlySet<string>
             writer.XmlDoc(
                 "remarks",
                 "Pages are requested lazily. Nothing accumulates the whole result set in memory, " +
-                "so a caller may stop at any point.");
+                "so a caller may stop at any point. A page token already on the request is where the " +
+                "enumeration starts, so one kept from an earlier run resumes it.");
 
             using (writer.Block(
                 $"public IAsyncEnumerable<{itemType}> EnumerateAsync({requestType} request, CancellationToken cancellationToken = default)"))
@@ -426,7 +427,12 @@ internal sealed class ResourceEmitter(ApiContract contract, IReadOnlySet<string>
                 writer.Line("ArgumentNullException.ThrowIfNull(request);");
                 writer.Line();
                 writer.Line("return AsyncPageEnumerable.CreateAsync(");
-                writer.Line($"    (pageToken, ct) => {operation.CSharpName}(request.WithPageToken(pageToken), ct),");
+
+                // No token yet means the first page of this enumeration, which is the request as the
+                // caller wrote it. Copying it with a null token would drop the one it came with.
+                writer.Line(
+                    $"    (pageToken, ct) => {operation.CSharpName}("
+                    + "pageToken is null ? request : request.WithPageToken(pageToken), ct),");
                 writer.Line($"    page => page.{itemsMember},");
                 writer.Line("    page => page.NextPageToken,");
                 writer.Line("    cancellationToken);");

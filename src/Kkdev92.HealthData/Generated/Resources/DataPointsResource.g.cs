@@ -77,14 +77,15 @@ public sealed class DataPointsResource
     /// </summary>
     /// <remarks>
     /// Pages are requested lazily. Nothing accumulates the whole result set in memory, so a caller may stop
-    /// at any point.
+    /// at any point. A page token already on the request is where the enumeration starts, so one kept from
+    /// an earlier run resumes it.
     /// </remarks>
     public IAsyncEnumerable<DailyRollupDataPoint> EnumerateAsync(DailyRollUpRequest request, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(request);
 
         return AsyncPageEnumerable.CreateAsync(
-            (pageToken, ct) => DailyRollUpAsync(request.WithPageToken(pageToken), ct),
+            (pageToken, ct) => DailyRollUpAsync(pageToken is null ? request : request.WithPageToken(pageToken), ct),
             page => page.RollupDataPoints,
             page => page.NextPageToken,
             cancellationToken);
@@ -166,14 +167,15 @@ public sealed class DataPointsResource
     /// <summary>Enumerates every item returned by health.users.dataTypes.dataPoints.list, fetching pages as needed.</summary>
     /// <remarks>
     /// Pages are requested lazily. Nothing accumulates the whole result set in memory, so a caller may stop
-    /// at any point.
+    /// at any point. A page token already on the request is where the enumeration starts, so one kept from
+    /// an earlier run resumes it.
     /// </remarks>
     public IAsyncEnumerable<DataPoint> EnumerateAsync(ListDataPointsRequest request, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(request);
 
         return AsyncPageEnumerable.CreateAsync(
-            (pageToken, ct) => ListAsync(request.WithPageToken(pageToken), ct),
+            (pageToken, ct) => ListAsync(pageToken is null ? request : request.WithPageToken(pageToken), ct),
             page => page.DataPoints,
             page => page.NextPageToken,
             cancellationToken);
@@ -219,14 +221,15 @@ public sealed class DataPointsResource
     /// </summary>
     /// <remarks>
     /// Pages are requested lazily. Nothing accumulates the whole result set in memory, so a caller may stop
-    /// at any point.
+    /// at any point. A page token already on the request is where the enumeration starts, so one kept from
+    /// an earlier run resumes it.
     /// </remarks>
     public IAsyncEnumerable<ReconciledDataPoint> EnumerateAsync(ReconcileRequest request, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(request);
 
         return AsyncPageEnumerable.CreateAsync(
-            (pageToken, ct) => ReconcileAsync(request.WithPageToken(pageToken), ct),
+            (pageToken, ct) => ReconcileAsync(pageToken is null ? request : request.WithPageToken(pageToken), ct),
             page => page.DataPoints,
             page => page.NextPageToken,
             cancellationToken);
@@ -252,14 +255,15 @@ public sealed class DataPointsResource
     /// </summary>
     /// <remarks>
     /// Pages are requested lazily. Nothing accumulates the whole result set in memory, so a caller may stop
-    /// at any point.
+    /// at any point. A page token already on the request is where the enumeration starts, so one kept from
+    /// an earlier run resumes it.
     /// </remarks>
     public IAsyncEnumerable<RollupDataPoint> EnumerateAsync(RollUpRequest request, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(request);
 
         return AsyncPageEnumerable.CreateAsync(
-            (pageToken, ct) => RollUpAsync(request.WithPageToken(pageToken), ct),
+            (pageToken, ct) => RollUpAsync(pageToken is null ? request : request.WithPageToken(pageToken), ct),
             page => page.RollupDataPoints,
             page => page.NextPageToken,
             cancellationToken);

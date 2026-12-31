@@ -190,6 +190,55 @@ public sealed class RuntimeBehaviourTests
         Assert.All(handler.RequestedUrls, url => Assert.DoesNotContain("pageToken", url, StringComparison.Ordinal));
     }
 
+    /// <summary>
+    /// An enumeration starts at the page its request names, wherever the cursor travels.
+    /// </summary>
+    /// <remarks>
+    /// A token kept from an earlier run is how a caller resumes one. It was replaced with nothing
+    /// before the first request, so the enumeration began at the first page again, and nothing in
+    /// what came back said so.
+    /// </remarks>
+    [Fact]
+    public async Task EnumerateStartsAtThePageTheRequestNames()
+    {
+        var cancellationToken = TestContext.Current.CancellationToken;
+
+        using var listed = new SequenceHandler(
+            """{"dataPoints":[{"name":"b"}],"nextPageToken":"T3"}""",
+            """{"dataPoints":[{"name":"c"}]}""");
+
+        var names = await CreateClient(listed).Users.DataPoints
+            .EnumerateAsync(
+                new ListDataPointsRequest { Parent = UserName.Me.DataType("steps"), PageToken = "T2" },
+                cancellationToken)
+            .Select(point => point.Name)
+            .ToListAsync(cancellationToken);
+
+        Assert.Equal(["b", "c"], names);
+        Assert.Contains("pageToken=T2", listed.RequestedUrls[0], StringComparison.Ordinal);
+        Assert.Contains("pageToken=T3", listed.RequestedUrls[1], StringComparison.Ordinal);
+
+        using var rolledUp = new SequenceHandler(
+            """{"rollupDataPoints":[{"steps":{"countSum":"22"}}],"nextPageToken":"T3"}""",
+            """{"rollupDataPoints":[{"steps":{"countSum":"33"}}]}""");
+
+        var counts = await CreateClient(rolledUp).Users.DataPoints
+            .EnumerateAsync(
+                new RollUpRequest
+                {
+                    Parent = UserName.Me.DataType("steps"),
+                    Body = new RollUpDataPointsRequest { PageSize = 1, PageToken = "T2" },
+                },
+                cancellationToken)
+            .Select(point => point.Steps?.CountSum)
+            .ToListAsync(cancellationToken);
+
+        Assert.Equal([22L, 33L], counts);
+        Assert.Contains("\"pageToken\":\"T2\"", rolledUp.RequestedBodies[0], StringComparison.Ordinal);
+        Assert.Contains("\"pageToken\":\"T3\"", rolledUp.RequestedBodies[1], StringComparison.Ordinal);
+        Assert.All(rolledUp.RequestedBodies, body => Assert.Contains("\"pageSize\":1", body, StringComparison.Ordinal));
+    }
+
     [Fact]
     public async Task EnumerateIsLazyAndStopsWhenTheCallerStops()
     {

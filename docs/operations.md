@@ -214,6 +214,9 @@ await foreach (var point in client.Users.DataPoints.EnumerateAsync(
 }
 ```
 
+A page token already on the request is where the enumeration starts. Keep the `NextPageToken` of the
+last page you finished, and a later run can resume from it instead of from the first page.
+
 `ListAsync` remains available for callers that want to drive the cursor themselves; enumeration
 is purely additive and costs effectively nothing over it. See
 [runtime.md](runtime.md#performance-baseline).
