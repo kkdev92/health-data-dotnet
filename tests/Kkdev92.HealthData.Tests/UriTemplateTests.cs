@@ -102,6 +102,33 @@ public sealed class UriTemplateTests
     public void MissingValueFailsLoudly()
         => Assert.Throws<InvalidOperationException>(() => Expand("v4/{+name}"));
 
+    /// <summary>
+    /// A value that puts a dot segment in the path is refused, and its text stays out of the message.
+    /// </summary>
+    [Theory]
+    [InlineData("v4/{+name}", "users/..")]
+    [InlineData("v4/{+name}", "users/../dataTypes/steps")]
+    [InlineData("v4/{+name}", "./users/1234")]
+    [InlineData("v4/{+parent}/dataPoints", "users/1234/dataTypes/.")]
+    [InlineData("v4/shl/m/{id}", "..")]
+    [InlineData("v4/shl/m/{id}/manifest", ".")]
+    public void AValueThatIsADotSegmentIsRefused(string template, string value)
+    {
+        var thrown = Assert.Throws<ArgumentException>(
+            () => Expand(template, ("name", value), ("parent", value), ("id", value)));
+
+        Assert.Contains(template, thrown.Message, StringComparison.Ordinal);
+        Assert.DoesNotContain("1234", thrown.Message, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("v4/{+name}", "users/...", "v4/users/...")]
+    [InlineData("v4/{+name}", "users/a..b/.c", "v4/users/a..b/.c")]
+    [InlineData("v4/{+name}", "%2e%2e", "v4/%252e%252e")]
+    [InlineData("v4/{id}", "../x", "v4/..%2Fx")]
+    public void AnyOtherUseOfDotsIsCarriedThrough(string template, string value, string expected)
+        => Assert.Equal(expected, Expand(template, ("name", value), ("id", value)));
+
     [Fact]
     public void UnterminatedVariableIsRejected()
         => Assert.Throws<ArgumentException>(() => Expand("v4/{+name", ("name", "x")));

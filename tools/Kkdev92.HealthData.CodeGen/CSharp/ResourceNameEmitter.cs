@@ -17,6 +17,11 @@ namespace Kkdev92.HealthData.CodeGen.CSharp;
 /// source-generated matcher rather than a runtime parse, and it is exactly the expression the
 /// service applies — not a restatement of it.
 /// </para>
+/// <para>
+/// One thing is checked besides it. <c>[^/]+</c> accepts <c>.</c> and <c>..</c>, and a URL removes
+/// both before the request is sent, so the service would apply its pattern to a different name than
+/// the one that was checked here. An id equal to either is refused.
+/// </para>
 /// </remarks>
 internal sealed class ResourceNameEmitter(ApiContract contract)
 {
@@ -32,6 +37,10 @@ internal sealed class ResourceNameEmitter(ApiContract contract)
     /// </remarks>
     private const string Tick = "`";
 
+    /// <summary>What a builder says about the id it takes.</summary>
+    private const string IdRule =
+        $"The id, which must not contain a slash and must not be {Tick}.{Tick} or {Tick}..{Tick}.";
+
     public IEnumerable<GeneratedFile> Emit(Func<string, string[], CodeWriter> header)
     {
         foreach (var name in contract.ResourceNames)
@@ -42,7 +51,9 @@ internal sealed class ResourceNameEmitter(ApiContract contract)
 
     private GeneratedFile EmitName(ResourceNameContract name, Func<string, string[], CodeWriter> header)
     {
-        var writer = header(NamesNamespace, ["System.Diagnostics.CodeAnalysis", "System.Text.RegularExpressions"]);
+        var writer = header(
+            NamesNamespace,
+            ["Kkdev92.HealthData.Http", "System.Diagnostics.CodeAnalysis", "System.Text.RegularExpressions"]);
         var children = contract.ResourceNames.Where(child => child.ParentCSharpName == name.CSharpName).ToArray();
 
         writer.XmlDoc("summary", $"The name of a {name.MemberName} resource: {Tick}{name.Example}{Tick}.");
@@ -90,7 +101,8 @@ internal sealed class ResourceNameEmitter(ApiContract contract)
         writer.XmlDoc("param name=\"value\"", $"A name of the form {Tick}{name.Example}{Tick}.");
         writer.XmlDoc(
             "exception cref=\"FormatException\"",
-            "The value does not match the pattern the service requires.");
+            "The value does not match the pattern the service requires, or one of its ids is "
+            + $"{Tick}.{Tick} or {Tick}..{Tick}, which a URL reads as a step to another resource.");
 
         using (writer.Block($"public static {name.CSharpName} Parse(string value)"))
         {
@@ -109,6 +121,16 @@ internal sealed class ResourceNameEmitter(ApiContract contract)
             }
 
             writer.Line();
+
+            using (writer.Block("if (DotSegments.AppearIn(value))"))
+            {
+                writer.Line("throw new FormatException(");
+                writer.Line(
+                    $"    $\"'{{value}}' is not a {name.CSharpName}. A URL reads an id of '.' or '..' as a step to "
+                    + "another resource, so neither can name one.\");");
+            }
+
+            writer.Line();
             writer.Line($"return new {name.CSharpName}(value);");
         }
 
@@ -119,7 +141,7 @@ internal sealed class ResourceNameEmitter(ApiContract contract)
         using (writer.Block(
             $"public static bool TryParse([NotNullWhen(true)] string? value, [NotNullWhen(true)] out {name.CSharpName}? name)"))
         {
-            using (writer.Block("if (value is null || !Matcher.IsMatch(value))"))
+            using (writer.Block("if (value is null || !Matcher.IsMatch(value) || DotSegments.AppearIn(value))"))
             {
                 writer.Line("name = null;");
                 writer.Line("return false;");
@@ -152,7 +174,7 @@ internal sealed class ResourceNameEmitter(ApiContract contract)
         var collection = name.Segments[0].Literal;
 
         writer.XmlDoc("summary", $"Builds the name of one item in the {Tick}{name.Segments[0].Literal}{Tick} collection.");
-        writer.XmlDoc("param name=\"" + id + "\"", $"The id, which must not contain a slash.");
+        writer.XmlDoc("param name=\"" + id + "\"", IdRule);
 
         using (writer.Block($"public static {name.CSharpName} From(string {id})"))
         {
@@ -223,7 +245,7 @@ internal sealed class ResourceNameEmitter(ApiContract contract)
             if (child.IdParameterName is { } id)
             {
                 writer.XmlDoc("summary", $"The name of one item in this resource's {Tick}{child.Segments[^2].Literal}{Tick} collection.");
-                writer.XmlDoc("param name=\"" + id + "\"", "The id, which must not contain a slash.");
+                writer.XmlDoc("param name=\"" + id + "\"", IdRule);
 
                 using (writer.Block($"public {child.CSharpName} {child.MemberName}(string {id})"))
                 {

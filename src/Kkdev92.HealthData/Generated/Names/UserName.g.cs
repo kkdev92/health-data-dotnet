@@ -13,6 +13,7 @@
 
 using System.Diagnostics.CodeAnalysis;
 using System.Text.RegularExpressions;
+using Kkdev92.HealthData.Http;
 
 namespace Kkdev92.HealthData.Names;
 
@@ -36,7 +37,10 @@ public sealed partial record UserName
 
     /// <summary>Parses the wire form of a UserName.</summary>
     /// <param name="value">A name of the form <c>users/{userId}</c>.</param>
-    /// <exception cref="FormatException">The value does not match the pattern the service requires.</exception>
+    /// <exception cref="FormatException">
+    /// The value does not match the pattern the service requires, or one of its ids is <c>.</c> or
+    /// <c>..</c>, which a URL reads as a step to another resource.
+    /// </exception>
     public static UserName Parse(string value)
     {
         ArgumentNullException.ThrowIfNull(value);
@@ -47,6 +51,12 @@ public sealed partial record UserName
                 $"'{value}' is not a UserName. The service requires the form users/{{userId}}, matching {Pattern}.");
         }
 
+        if (DotSegments.AppearIn(value))
+        {
+            throw new FormatException(
+                $"'{value}' is not a UserName. A URL reads an id of '.' or '..' as a step to another resource, so neither can name one.");
+        }
+
         return new UserName(value);
     }
 
@@ -54,7 +64,7 @@ public sealed partial record UserName
     /// <remarks>For a name from somewhere unverified. A name this SDK built always parses.</remarks>
     public static bool TryParse([NotNullWhen(true)] string? value, [NotNullWhen(true)] out UserName? name)
     {
-        if (value is null || !Matcher.IsMatch(value))
+        if (value is null || !Matcher.IsMatch(value) || DotSegments.AppearIn(value))
         {
             name = null;
             return false;
@@ -65,7 +75,7 @@ public sealed partial record UserName
     }
 
     /// <summary>Builds the name of one item in the <c>users</c> collection.</summary>
-    /// <param name="userId">The id, which must not contain a slash.</param>
+    /// <param name="userId">The id, which must not contain a slash and must not be <c>.</c> or <c>..</c>.</param>
     public static UserName From(string userId)
     {
         ArgumentException.ThrowIfNullOrEmpty(userId);
@@ -98,7 +108,7 @@ public sealed partial record UserName
     public SettingsName Settings => SettingsName.Parse($"{_value}/settings");
 
     /// <summary>The name of one item in this resource's <c>dataTypes</c> collection.</summary>
-    /// <param name="dataTypeId">The id, which must not contain a slash.</param>
+    /// <param name="dataTypeId">The id, which must not contain a slash and must not be <c>.</c> or <c>..</c>.</param>
     public DataTypeName DataType(string dataTypeId)
     {
         ArgumentException.ThrowIfNullOrEmpty(dataTypeId);
@@ -107,7 +117,7 @@ public sealed partial record UserName
     }
 
     /// <summary>The name of one item in this resource's <c>pairedDevices</c> collection.</summary>
-    /// <param name="pairedDeviceId">The id, which must not contain a slash.</param>
+    /// <param name="pairedDeviceId">The id, which must not contain a slash and must not be <c>.</c> or <c>..</c>.</param>
     public PairedDeviceName PairedDevice(string pairedDeviceId)
     {
         ArgumentException.ThrowIfNullOrEmpty(pairedDeviceId);

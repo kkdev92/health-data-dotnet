@@ -13,6 +13,7 @@
 
 using System.Diagnostics.CodeAnalysis;
 using System.Text.RegularExpressions;
+using Kkdev92.HealthData.Http;
 
 namespace Kkdev92.HealthData.Names;
 
@@ -36,7 +37,10 @@ public sealed partial record ProjectName
 
     /// <summary>Parses the wire form of a ProjectName.</summary>
     /// <param name="value">A name of the form <c>projects/{projectId}</c>.</param>
-    /// <exception cref="FormatException">The value does not match the pattern the service requires.</exception>
+    /// <exception cref="FormatException">
+    /// The value does not match the pattern the service requires, or one of its ids is <c>.</c> or
+    /// <c>..</c>, which a URL reads as a step to another resource.
+    /// </exception>
     public static ProjectName Parse(string value)
     {
         ArgumentNullException.ThrowIfNull(value);
@@ -47,6 +51,12 @@ public sealed partial record ProjectName
                 $"'{value}' is not a ProjectName. The service requires the form projects/{{projectId}}, matching {Pattern}.");
         }
 
+        if (DotSegments.AppearIn(value))
+        {
+            throw new FormatException(
+                $"'{value}' is not a ProjectName. A URL reads an id of '.' or '..' as a step to another resource, so neither can name one.");
+        }
+
         return new ProjectName(value);
     }
 
@@ -54,7 +64,7 @@ public sealed partial record ProjectName
     /// <remarks>For a name from somewhere unverified. A name this SDK built always parses.</remarks>
     public static bool TryParse([NotNullWhen(true)] string? value, [NotNullWhen(true)] out ProjectName? name)
     {
-        if (value is null || !Matcher.IsMatch(value))
+        if (value is null || !Matcher.IsMatch(value) || DotSegments.AppearIn(value))
         {
             name = null;
             return false;
@@ -65,7 +75,7 @@ public sealed partial record ProjectName
     }
 
     /// <summary>Builds the name of one item in the <c>projects</c> collection.</summary>
-    /// <param name="projectId">The id, which must not contain a slash.</param>
+    /// <param name="projectId">The id, which must not contain a slash and must not be <c>.</c> or <c>..</c>.</param>
     public static ProjectName From(string projectId)
     {
         ArgumentException.ThrowIfNullOrEmpty(projectId);
@@ -79,7 +89,7 @@ public sealed partial record ProjectName
     private string Segment(int index) => _value.Split('/')[index];
 
     /// <summary>The name of one item in this resource's <c>subscribers</c> collection.</summary>
-    /// <param name="subscriberId">The id, which must not contain a slash.</param>
+    /// <param name="subscriberId">The id, which must not contain a slash and must not be <c>.</c> or <c>..</c>.</param>
     public SubscriberName Subscriber(string subscriberId)
     {
         ArgumentException.ThrowIfNullOrEmpty(subscriberId);

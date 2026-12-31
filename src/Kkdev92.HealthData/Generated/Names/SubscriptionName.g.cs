@@ -13,6 +13,7 @@
 
 using System.Diagnostics.CodeAnalysis;
 using System.Text.RegularExpressions;
+using Kkdev92.HealthData.Http;
 
 namespace Kkdev92.HealthData.Names;
 
@@ -42,7 +43,10 @@ public sealed partial record SubscriptionName
     /// A name of the form
     /// <c>projects/{projectId}/subscribers/{subscriberId}/subscriptions/{subscriptionId}</c>.
     /// </param>
-    /// <exception cref="FormatException">The value does not match the pattern the service requires.</exception>
+    /// <exception cref="FormatException">
+    /// The value does not match the pattern the service requires, or one of its ids is <c>.</c> or
+    /// <c>..</c>, which a URL reads as a step to another resource.
+    /// </exception>
     public static SubscriptionName Parse(string value)
     {
         ArgumentNullException.ThrowIfNull(value);
@@ -53,6 +57,12 @@ public sealed partial record SubscriptionName
                 $"'{value}' is not a SubscriptionName. The service requires the form projects/{{projectId}}/subscribers/{{subscriberId}}/subscriptions/{{subscriptionId}}, matching {Pattern}.");
         }
 
+        if (DotSegments.AppearIn(value))
+        {
+            throw new FormatException(
+                $"'{value}' is not a SubscriptionName. A URL reads an id of '.' or '..' as a step to another resource, so neither can name one.");
+        }
+
         return new SubscriptionName(value);
     }
 
@@ -60,7 +70,7 @@ public sealed partial record SubscriptionName
     /// <remarks>For a name from somewhere unverified. A name this SDK built always parses.</remarks>
     public static bool TryParse([NotNullWhen(true)] string? value, [NotNullWhen(true)] out SubscriptionName? name)
     {
-        if (value is null || !Matcher.IsMatch(value))
+        if (value is null || !Matcher.IsMatch(value) || DotSegments.AppearIn(value))
         {
             name = null;
             return false;

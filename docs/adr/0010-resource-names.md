@@ -78,6 +78,11 @@ throws rather than quietly rendering a name that reads like a data point. There 
 conversion from `string` in either direction: adding one would restore exactly the hole this closes.
 `ToString()` is the wire form, which is what `SetPath` receives.
 
+> Later: the pattern turned out not to be enough on its own. `[^/]+` accepts `.` and `..`, and a URL
+> removes both before the request is sent, so `projects/p/subscribers/s/subscriptions/..` went out as
+> the subscriber's own address. `Parse`, `TryParse` and the builders refuse an id equal to either,
+> and so does the path expansion underneath them.
+
 ### `users/me`
 
 `UserName.Me` is a member because every call in a user-facing application uses it. It is not a

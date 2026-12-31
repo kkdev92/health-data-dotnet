@@ -57,6 +57,8 @@ public sealed class GeneratedInputTests
         yield return "MISSING_OAUTH_SCOPE";      // documented
         yield return "PERMISSION_DENIED";        // canonical status
         yield return "NOT_A_REAL_REASON";        // shaped like one, and is not
+        yield return ".";                        // a path segment that a URL drops
+        yield return "..";                       // and one that takes its neighbour with it
 
         for (var i = 0; i < Cases; i++)
         {
@@ -196,13 +198,25 @@ public sealed class GeneratedInputTests
                 continue;
             }
 
-            var expanded = UriTemplate.Expand(
+            string Expand() => UriTemplate.Expand(
                 "v4/dataTypes/{dataType}/dataPoints",
                 new Dictionary<string, string> { ["dataType"] = value });
+
+            if (value is "." or "..")
+            {
+                Assert.Throws<ArgumentException>(Expand);
+                continue;
+            }
+
+            var expanded = Expand();
 
             Assert.Equal(3, expanded.Count(c => c == '/'));
             Assert.DoesNotContain('?', expanded);
             Assert.DoesNotContain('#', expanded);
+
+            // Nor may the URL be a different path from the one that was written. The counts above
+            // cannot see that: a dot segment adds no structure, and the URL drops it.
+            Assert.Equal("/" + expanded, new Uri(HealthDataApiMetadata.DefaultBaseAddress, expanded).AbsolutePath);
         }
     }
 
