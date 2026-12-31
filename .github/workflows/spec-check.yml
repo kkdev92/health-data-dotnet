@@ -4,11 +4,14 @@ name: spec-check
 # snapshot and regenerating C# stays a reviewed, human-initiated action, and a bot does not
 # push to main.
 #
-# Two jobs, because Google publishes the contract in two forms and only one of them is
+# Two checks, because Google publishes the contract in two forms and only one of them is
 # machine-readable. `diff` watches the Discovery document. `facts` watches the per-method
 # reference pages, which outrank Discovery under docs/architecture.md and are where the semantic
 # overrides get their evidence — an unwatched source that had already drifted twice before anyone
 # re-read it.
+#
+# Neither can write. `diff` runs this repository's build and everything it restores, so what a
+# check finds is handed to a job of its own, which checks nothing out and opens the issue.
 
 on:
   schedule:
@@ -21,7 +24,6 @@ on:
 
 permissions:
   contents: read
-  issues: write
 
 # One at a time, but never cancelled: a cancelled run could stop after opening an issue
 # and before commenting on it.
@@ -37,10 +39,10 @@ jobs:
   diff:
     name: compare against the live Discovery document
     runs-on: ubuntu-latest
+    outputs:
+      changed: ${{ steps.diff.outputs.changed }}
     steps:
-      # The token here can write issues, and the diff step runs this repository's build and
-      # everything it restores. None of that needs the token and nothing below talks to the remote
-      # again, so it is not left in the checkout. The report step is given it separately.
+      # Nothing below talks to the remote again, so the token is not left in the checkout.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
@@ -63,8 +65,27 @@ jobs:
             echo "changed=false" >> "$GITHUB_OUTPUT"
           fi
 
-      - name: Open an issue when the contract moved
+      - name: Keep the differences for the report
         if: steps.diff.outputs.changed == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: contract-diff
+          path: diff.txt
+          if-no-files-found: error
+
+  report-diff:
+    name: open an issue when the contract moved
+    needs: diff
+    if: needs.diff.outputs.changed == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: contract-diff
+
+      - name: Open an issue, or add to the open one
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         with:
           script: |
@@ -159,8 +180,10 @@ jobs:
   facts:
     name: compare against the per-method reference pages
     runs-on: ubuntu-latest
+    outputs:
+      changed: ${{ steps.facts.outputs.changed }}
     steps:
-      # As above: only the report step needs the token.
+      # As above.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
@@ -180,8 +203,27 @@ jobs:
             echo "changed=true" >> "$GITHUB_OUTPUT"
           fi
 
-      - name: Open an issue when the documentation moved
+      - name: Keep the findings for the report
         if: steps.facts.outputs.changed == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: facts-report
+          path: facts.txt
+          if-no-files-found: error
+
+  report-facts:
+    name: open an issue when the documentation moved
+    needs: facts
+    if: needs.facts.outputs.changed == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: facts-report
+
+      - name: Open an issue, or add to the open one
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         with:
           script: |
