@@ -9,8 +9,9 @@ namespace Kkdev92.HealthData;
 /// <remarks>
 /// Reads at most a configured number of bytes. An error body is not under our control and must
 /// never be buffered without a bound. A body that is truncated,
-/// empty, or not JSON yields <see langword="null"/> rather than an exception: the status code
-/// already conveys the outcome, and failing to parse an error is not itself worth throwing over.
+/// empty, not JSON, or JSON that is not the envelope yields <see langword="null"/> rather than an
+/// exception: the status code already conveys the outcome, and failing to parse an error is not
+/// itself worth throwing over.
 /// </remarks>
 public static class HealthDataErrorParser
 {
@@ -33,6 +34,15 @@ public static class HealthDataErrorParser
 
             return read == 0 ? null : Parse(buffer.AsSpan(0, read));
         }
+        catch (Exception ex) when (ex is IOException or InvalidDataException
+            or (InvalidOperationException and not ObjectDisposedException))
+        {
+            // The connection dropped part-way through, or what arrived does not decompress: the gzip
+            // and deflate streams throw the second of these for that, and the Brotli stream the
+            // third. Either way the explanation is lost and the status is not. A caller that
+            // cancelled is not here: that is an OperationCanceledException, and it keeps going up.
+            return null;
+        }
         finally
         {
             // clearArray: the body that was in here is an error from a health API, and Google
@@ -53,22 +63,28 @@ public static class HealthDataErrorParser
             var reader = new Utf8JsonReader(utf8Json);
             using var document = JsonDocument.ParseValue(ref reader);
 
-            if (!document.RootElement.TryGetProperty("error", out var error))
+            // The kinds are asked for, not assumed. The sender is not always the service: a gateway
+            // answers with a bare string, and an OAuth server puts one where the envelope has an
+            // object. Both are JSON, and asking either for a property throws.
+            if (document.RootElement.ValueKind != JsonValueKind.Object
+                || !document.RootElement.TryGetProperty("error", out var error)
+                || error.ValueKind != JsonValueKind.Object)
             {
                 return null;
             }
 
             return new HealthDataError
             {
-                Code = error.TryGetProperty("code", out var code) && code.TryGetInt32(out var codeValue) ? codeValue : 0,
+                Code = ReadInt32(error, "code"),
                 Message = ReadString(error, "message"),
                 Status = ReadString(error, "status"),
                 Details = ReadDetails(error),
             };
         }
-        catch (JsonException)
+        catch (Exception ex) when (ex is JsonException or InvalidOperationException)
         {
-            // Truncated by the byte bound, or simply not JSON.
+            // Truncated by the byte bound, or not JSON at all. Or JSON with a property name that is
+            // not text, which nothing notices until the name is compared.
             return null;
         }
     }
@@ -127,17 +143,54 @@ public static class HealthDataErrorParser
 
         foreach (var entry in metadata.EnumerateObject())
         {
-            if (entry.Value.ValueKind == JsonValueKind.String)
+            if (entry.Value.ValueKind != JsonValueKind.String)
             {
-                (entries ??= new Dictionary<string, string>(StringComparer.Ordinal))[entry.Name] = entry.Value.GetString()!;
+                continue;
+            }
+
+            try
+            {
+                var (name, value) = (entry.Name, entry.Value.GetString()!);
+
+                (entries ??= new Dictionary<string, string>(StringComparer.Ordinal))[name] = value;
+            }
+            catch (InvalidOperationException)
+            {
+                // Not text, as in ReadString, and skipped like anything else this cannot hold.
             }
         }
 
         return entries;
     }
 
+    private static int ReadInt32(JsonElement element, string name)
+        => element.TryGetProperty(name, out var value)
+           && value.ValueKind == JsonValueKind.Number
+           && value.TryGetInt32(out var number)
+            ? number
+            : 0;
+
+    /// <summary>Reads a string property, or gives up on one that is missing or is not text.</summary>
+    /// <remarks>
+    /// A JSON string can hold an escape for half of a surrogate pair, or bytes that are not UTF-8,
+    /// and still be well formed: the document parses, and it is reading the string that throws. One
+    /// such field is no reason to lose the others. A message nobody can decode can sit beside a
+    /// reason a caller can branch on.
+    /// </remarks>
     private static string? ReadString(JsonElement element, string name)
-        => element.TryGetProperty(name, out var value) && value.ValueKind == JsonValueKind.String
-            ? value.GetString()
-            : null;
+    {
+        if (!element.TryGetProperty(name, out var value) || value.ValueKind != JsonValueKind.String)
+        {
+            return null;
+        }
+
+        try
+        {
+            return value.GetString();
+        }
+        catch (InvalidOperationException)
+        {
+            return null;
+        }
+    }
 }

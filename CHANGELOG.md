@@ -17,6 +17,21 @@ Dates are UTC, taken from when the packages went to nuget.org.
 
 ## [Unreleased]
 
+### Fixed
+
+- A failing response always surfaces as `HealthDataApiException` with its status, whatever its body
+  holds. A body that is JSON of another shape than Google's error envelope — a gateway's bare
+  string, `{"error":"invalid_token"}`, an array — threw `InvalidOperationException` instead, which
+  carries no status and which a handler for `HealthDataApiException` does not catch. So did a body
+  whose connection dropped part-way, with an `HttpIOException`, and one that did not decompress.
+  `Error` is `null` in these cases, as it already was for a body that is not JSON.
+- One field of an error envelope that cannot be read no longer costs the others. A `message` that is
+  not valid text, or a `code` sent as a string, now leaves `Reason`, `Status` and the rest of `Error`
+  in place.
+- `HealthDataClientOptions.MaxErrorResponseBytes` refuses zero and negative values where they are
+  set. They were accepted, and the first failing response then threw `ArgumentOutOfRangeException`
+  in place of its status.
+
 ## [0.15.0-alpha] - 2026-12-18
 
 Generated from Google Health API `v4`, Discovery revision `20261216`. Nothing is breaking: the

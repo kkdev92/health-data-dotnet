@@ -120,8 +120,12 @@ this SDK has never heard of, and an unknown reason must pass through unchanged
 ### The error body is bounded
 
 `HealthDataClientOptions.MaxErrorResponseBytes` defaults to 64 KB. An error body is
-attacker-influenced in the general case and is never buffered without a bound. A truncated body
-still yields the status and whatever was parsed.
+attacker-influenced in the general case and is never buffered without a bound.
+
+The status never depends on the body. One that is cut off, is not JSON, or is JSON of another shape
+— a gateway's error page, a bare string, `{"error":"invalid_token"}` — still produces a
+`HealthDataApiException` with its `StatusCode` and `RetryAfter`. `Error` and `Reason` are `null`
+then.
 
 ## Retry
 

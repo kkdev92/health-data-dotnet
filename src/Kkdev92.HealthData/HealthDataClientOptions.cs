@@ -60,9 +60,19 @@ public sealed class HealthDataClientOptions
     /// </summary>
     /// <remarks>
     /// An error body is attacker-influenced in the general case and must not be buffered without
-    /// a bound.
+    /// a bound. Must be positive.
     /// </remarks>
-    public int MaxErrorResponseBytes { get; init; } = 64 * 1024;
+    public int MaxErrorResponseBytes
+    {
+        get;
+        init
+        {
+            // Refused here rather than by the read it bounds, which happens while a failure is
+            // being reported and would put this mistake in the place of the service's status.
+            ArgumentOutOfRangeException.ThrowIfNegativeOrZero(value, nameof(MaxErrorResponseBytes));
+            field = value;
+        }
+    } = 64 * 1024;
 
     /// <summary>
     /// The clock. Defaults to <see cref="System.TimeProvider.System"/>.

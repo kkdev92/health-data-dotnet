@@ -1,3 +1,4 @@
+using System.IO.Compression;
 using System.Text;
 
 namespace Kkdev92.HealthData.Tests;
@@ -117,6 +118,140 @@ public sealed class ErrorParsingTests
     [InlineData("""{"error":{"code":500,"details":""" /* truncated mid-document */)]
     public void MalformedOrAbsentEnvelopesYieldNull(string json)
         => Assert.Null(Parse(json));
+
+    /// <summary>
+    /// JSON that is not the envelope is no envelope, whatever kind of JSON it is.
+    /// </summary>
+    /// <remarks>
+    /// The sender is not always the service. A gateway answers with a bare string, and an OAuth
+    /// server puts a string where the envelope has an object. Every one of these parses, so the
+    /// catch for a body that is not JSON never saw them, and reading a property of something that
+    /// has none threw instead.
+    /// </remarks>
+    [Theory]
+    [InlineData("null")]
+    [InlineData("true")]
+    [InlineData("503")]
+    [InlineData("\"Service Unavailable\"")]
+    [InlineData("[]")]
+    [InlineData("""[{"error":{"code":503,"status":"UNAVAILABLE"}}]""")]
+    [InlineData("""{"error":null}""")]
+    [InlineData("""{"error":503}""")]
+    [InlineData("""{"error":"invalid_grant","error_description":"Token has been expired or revoked."}""")]
+    [InlineData("""{"error":["UNAVAILABLE"]}""")]
+    public void JsonThatIsNotTheEnvelopeYieldsNull(string json)
+        => Assert.Null(Parse(json));
+
+    /// <summary>
+    /// A field that cannot be read costs that field and nothing else.
+    /// </summary>
+    /// <remarks>
+    /// The last four are well-formed JSON that is not text: an escape for half of a surrogate pair,
+    /// or bytes that are not UTF-8. The document parses, and it is reading the string that fails.
+    /// Whatever is wrong with a message, the reason beside it is what a caller branches on.
+    /// </remarks>
+    [Theory]
+    [InlineData(""" "code":"403" """)]
+    [InlineData(""" "code":403.5 """)]
+    [InlineData(""" "code":null """)]
+    [InlineData(""" "code":{} """)]
+    [InlineData(""" "message":["Forbidden"] """)]
+    [InlineData(""" "message":"\ud83d" """)]
+    [InlineData(""" "message":"\udc00 half a pair" """)]
+    [InlineData(""" "message":"\ud83d\ud83d" """)]
+    [InlineData(" \"message\":\"\u00ff\" ")]
+    public void AFieldThatCannotBeReadLeavesTheRest(string field)
+    {
+        // Latin-1, so that U+00FF goes out as the single byte 0xFF, which UTF-8 never contains.
+        var error = HealthDataErrorParser.Parse(Encoding.Latin1.GetBytes(
+            $$$"""
+            {"error":{{{{field}}},"status":"PERMISSION_DENIED","details":[
+            {"@type":"type.googleapis.com/google.rpc.ErrorInfo","reason":"MISSING_OAUTH_SCOPE",
+            "domain":"health.googleapis.com"}]}}
+            """));
+
+        Assert.NotNull(error);
+        Assert.Equal(0, error.Code);
+        Assert.Null(error.Message);
+        Assert.Equal("PERMISSION_DENIED", error.Status);
+        Assert.Equal("MISSING_OAUTH_SCOPE", error.Reason);
+        Assert.Equal("health.googleapis.com", error.Domain);
+    }
+
+    [Fact]
+    public void AMetadataEntryThatIsNotTextIsSkippedLikeAnyOtherItCannotHold()
+    {
+        var error = Parse("""
+            {"error":{"code":403,"details":[{"@type":"type.googleapis.com/google.rpc.ErrorInfo",
+            "reason":"MISSING_OAUTH_SCOPE",
+            "metadata":{"\ud83d":"a name","value":"\ud83d","method":"google.health.v4.Users.GetProfile"}}]}}
+            """);
+
+        var entry = Assert.Single(Assert.Single(error!.Details).Metadata!);
+
+        Assert.Equal("method", entry.Key);
+        Assert.Equal("google.health.v4.Users.GetProfile", entry.Value);
+    }
+
+    /// <summary>
+    /// A body whose connection fails part-way is a truncated body.
+    /// </summary>
+    /// <remarks>
+    /// The status arrived with the headers and is the answer. What the connection did afterwards
+    /// says nothing about the operation, so it must not take the status's place.
+    /// </remarks>
+    [Fact]
+    public async Task ABodyThatStopsPartWayYieldsNull()
+    {
+        using var stream = new BrokenStream(Encoding.UTF8.GetBytes("""{"error":{"code":503,"""));
+
+        Assert.Null(await HealthDataErrorParser.ParseAsync(stream, maxBytes: 1024, TestContext.Current.CancellationToken));
+    }
+
+    /// <summary>So is one that is not in the content coding its response names.</summary>
+    /// <remarks>
+    /// An application's own <see cref="HttpClient"/> may decompress, and it does so while the body is
+    /// read. What the streams throw for bytes they cannot decode differs from one to the next.
+    /// </remarks>
+    [Theory]
+    [InlineData("gzip")]
+    [InlineData("deflate")]
+    [InlineData("br")]
+    public async Task ABodyThatDoesNotDecompressYieldsNull(string coding)
+    {
+        var body = new MemoryStream(Encoding.UTF8.GetBytes(FullEnvelope));
+
+        using Stream stream = coding switch
+        {
+            "gzip" => new GZipStream(body, CompressionMode.Decompress),
+            "deflate" => new ZLibStream(body, CompressionMode.Decompress),
+            _ => new BrotliStream(body, CompressionMode.Decompress),
+        };
+
+        Assert.Null(await HealthDataErrorParser.ParseAsync(stream, maxBytes: 1024, TestContext.Current.CancellationToken));
+    }
+
+    [Fact]
+    public async Task CancellingTheReadIsStillACancellation()
+    {
+        // The caller asked to stop. "No details" would answer a question it is no longer asking.
+        using var cancellation = new CancellationTokenSource();
+        await cancellation.CancelAsync();
+
+        using var stream = new MemoryStream(Encoding.UTF8.GetBytes(FullEnvelope));
+
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
+            HealthDataErrorParser.ParseAsync(stream, maxBytes: 1024, cancellation.Token));
+    }
+
+    /// <summary>Serves what it was given, then fails the way a dropped connection does.</summary>
+    private sealed class BrokenStream(byte[] start) : MemoryStream(start)
+    {
+        public override ValueTask<int> ReadAsync(Memory<byte> buffer, CancellationToken cancellationToken = default)
+            => Position < Length
+                ? base.ReadAsync(buffer, cancellationToken)
+                : throw new HttpIOException(HttpRequestError.ResponseEnded, "The response ended prematurely.");
+    }
 
     [Fact]
     public async Task StreamParsingRespectsTheByteBound()

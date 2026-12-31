@@ -118,6 +118,71 @@ public sealed class GeneratedInputTests
         }
     }
 
+    /// <summary>Whatever a failing response carries, parsing it answers or gives up. It never throws.</summary>
+    /// <remarks>
+    /// The parser runs while a failure is being reported, so an exception out of it replaces the
+    /// status the caller needed. The bodies are the envelope's own property names over every kind of
+    /// JSON value, at any depth, some of them with a byte changed afterwards.
+    /// </remarks>
+    [Fact]
+    public void NoErrorBodyMakesTheParserThrow()
+    {
+        var random = new Random(5);
+        var envelopes = 0;
+
+        for (var i = 0; i < Cases; i++)
+        {
+            // Half start as the envelope does, or almost no case would reach past its first check.
+            var json = random.Next(2) == 0 ? Json(random, depth: 0) : $$"""{"error":{{Json(random, depth: 1)}}}""";
+            var body = Encoding.UTF8.GetBytes(json);
+
+            if (random.Next(4) == 0)
+            {
+                body[random.Next(body.Length)] = (byte)random.Next(256);
+            }
+
+            try
+            {
+                envelopes += HealthDataErrorParser.Parse(body) is null ? 0 : 1;
+            }
+            catch (Exception ex)
+            {
+                Assert.Fail($"Case {i} threw {ex.GetType().Name}: {Encoding.Latin1.GetString(body)}");
+            }
+        }
+
+        // A generator that never produced an envelope would pass having tested nothing.
+        Assert.InRange(envelopes, Cases / 10, Cases);
+    }
+
+    /// <summary>A random JSON value over the names and values the error envelope uses.</summary>
+    private static string Json(Random random, int depth)
+    {
+        string[] names =
+        [
+            "error", "code", "message", "status", "details", "@type", "reason", "domain", "metadata",
+            "retryDelay", @"\u0063ode", @"\ud83d", @"error\ud83d",
+        ];
+
+        string[] scalars =
+        [
+            "null", "true", "403", "-1", "4e2", "99999999999", @"""403""", @"""PERMISSION_DENIED""",
+            @"""30s""", @"""\ud83d""", @"""\udc00x""", @"""type.googleapis.com/google.rpc.ErrorInfo""",
+            @"""type.googleapis.com/google.rpc.RetryInfo""",
+        ];
+
+        // Objects more often than arrays, scalars only once it is deep enough to stop.
+        return random.Next(depth < 4 ? 5 : 1) switch
+        {
+            0 => scalars[random.Next(scalars.Length)],
+            1 => "[" + Join(3, () => Json(random, depth + 1)) + "]",
+            _ => "{" + Join(5, () => $"\"{names[random.Next(names.Length)]}\":{Json(random, depth + 1)}") + "}",
+        };
+
+        string Join(int most, Func<string> next)
+            => string.Join(',', Enumerable.Range(0, random.Next(most)).Select(_ => next()));
+    }
+
     [Fact]
     public void APathParameterCannotWidenTheRequestPath()
     {
