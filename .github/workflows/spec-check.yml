@@ -38,7 +38,12 @@ jobs:
     name: compare against the live Discovery document
     runs-on: ubuntu-latest
     steps:
+      # The token here can write issues, and the diff step runs this repository's build and
+      # everything it restores. None of that needs the token and nothing below talks to the remote
+      # again, so it is not left in the checkout. The report step is given it separately.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
@@ -155,7 +160,10 @@ jobs:
     name: compare against the per-method reference pages
     runs-on: ubuntu-latest
     steps:
+      # As above: only the report step needs the token.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Check the recorded facts
         id: facts
