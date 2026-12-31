@@ -54,6 +54,9 @@ Dates are UTC, taken from when the packages went to nuget.org.
 - **Authentication**: `CreateAuthorizationUrl` keeps a query that `AuthorizationEndpoint` already
   has. It added a second `?` after it, so the last parameter of that query swallowed `client_id` and
   the consent page could not be opened.
+- **Authentication**: `HealthDataAccessToken.IsExpired` answers for every expiry. A token restored
+  with `default(DateTimeOffset)` for its expiry, which is what a stored value that is missing often
+  becomes, threw `ArgumentOutOfRangeException` instead of being expired.
 
 ## [0.15.0-alpha] - 2026-12-18
 

@@ -175,11 +175,34 @@ public sealed class AccessTokenTests
         // Still 30 seconds of life left, but not enough to survive the round trip.
         Assert.True(token.IsExpired(now));
         Assert.False(token.IsExpired(now, TimeSpan.FromSeconds(5)));
+
+        // The margin is part of being expired: at exactly the skew the token is.
+        Assert.True(token.IsExpired(now, TimeSpan.FromSeconds(30)));
+        Assert.False(token.IsExpired(now, TimeSpan.FromSeconds(30) - TimeSpan.FromTicks(1)));
     }
 
     [Fact]
     public void ATokenWithNoExpiryNeverExpires()
         => Assert.False(new HealthDataAccessToken("t").IsExpired(DateTimeOffset.MaxValue));
+
+    /// <summary>
+    /// The first and the last date there is are answered like any other.
+    /// </summary>
+    /// <remarks>
+    /// <c>default</c> is the one that turns up: it is what a stored expiry becomes when it was never
+    /// written. There is no date a minute before it, so moving it by the skew threw.
+    /// </remarks>
+    [Fact]
+    public void NoExpiryIsTooEarlyOrTooLateToAnswerFor()
+    {
+        var now = new DateTimeOffset(2026, 8, 10, 12, 0, 0, TimeSpan.Zero);
+
+        Assert.True(new HealthDataAccessToken("t", default(DateTimeOffset)).IsExpired(now));
+        Assert.True(new HealthDataAccessToken("t", default(DateTimeOffset)).IsExpired(now, TimeSpan.FromDays(1)));
+        Assert.False(new HealthDataAccessToken("t", DateTimeOffset.MaxValue).IsExpired(now));
+        Assert.False(new HealthDataAccessToken("t", DateTimeOffset.MaxValue).IsExpired(now, TimeSpan.FromDays(-1)));
+        Assert.True(new HealthDataAccessToken("t", now).IsExpired(now, TimeSpan.MaxValue));
+    }
 
     [Fact]
     public void RejectsAnEmptyToken()
