@@ -13,7 +13,7 @@ The optional Webhooks package can receive notifications without creating a
 [![OpenSSF Best Practices](https://www.bestpractices.dev/projects/14038/badge)](https://www.bestpractices.dev/projects/14038)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
-> **Status:** `0.15.0-alpha`. The public API may change before 1.0.
+> **Status:** `0.15.1-alpha`. The public API may change before 1.0.
 > Google may require access approval in addition to OAuth consent.
 
 <a name="platform-requirements"></a>
