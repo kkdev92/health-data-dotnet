@@ -160,6 +160,13 @@ public sealed class WebhookReceiverTests
     [InlineData("[1,2,3]")]
     [InlineData("\"just a string\"")]
     [InlineData("not json at all")]
+
+    // Well formed, so the reader accepts them, and not text, so comparing them throws.
+    [InlineData("""{"\ud800": 1}""")]
+    [InlineData("""{"\udc00type": 1}""")]
+    [InlineData("""{"type": "\ud800"}""")]
+    [InlineData("""{"type": "\udc00\ud800"}""")]
+    [InlineData("""{"other": 1, "\ud83d": {"type": "verification"}}""")]
     public async Task AnyShapeOfBodyIsHandledRatherThanThrown(string json)
     {
         var (receiver, key, provider) = Create();
@@ -173,6 +180,59 @@ public sealed class WebhookReceiverTests
         // Refused one way or another; which way matters less than not throwing.
         Assert.NotEqual(WebhookRequestKind.Notification, result.Kind);
         Assert.NotEqual(HttpStatusCode.NoContent, result.StatusCode);
+    }
+
+    /// <summary>
+    /// No body of any kind makes the challenge check throw.
+    /// </summary>
+    /// <remarks>
+    /// It is the first thing an unauthenticated request reaches, so what it does with a body nobody
+    /// expected is decided by whoever sends one. The bodies are assembled from the pieces that have
+    /// mattered: the challenge itself, escapes that are not text, bytes that are not UTF-8, and
+    /// structure in the wrong place.
+    /// </remarks>
+    [Fact]
+    public void NoBodyMakesTheChallengeCheckThrow()
+    {
+        string[] pieces =
+        [
+            "{", "}", "[", "]", ":", ",", " ", "\"", "\"type\"", "\"verification\"", "\"other\"", "null", "1", "-", "1e999",
+            "\"\\ud800\"", "\"\\udc00\\ud800\"", "\"\\u0074ype\"", "\"\\uZZZZ\"", "\"\\", "{\"type\":", "{\"a\":{\"b\":[",
+            HealthDataWebhookReceiver.VerificationChallengeBody,
+        ];
+
+        var random = new Random(20261231);
+        var challenges = 0;
+
+        for (var i = 0; i < 20_000; i++)
+        {
+            var body = new List<byte>();
+
+            for (var n = random.Next(0, 9); n > 0; n--)
+            {
+                // Now and then a byte that is not UTF-8 on its own.
+                if (random.Next(12) == 0)
+                {
+                    body.Add((byte)random.Next(0x80, 0x100));
+                }
+                else
+                {
+                    body.AddRange(Encoding.UTF8.GetBytes(pieces[random.Next(pieces.Length)]));
+                }
+            }
+
+            try
+            {
+                challenges += HealthDataWebhookReceiver.IsVerificationChallenge(body.ToArray()) ? 1 : 0;
+            }
+            catch (Exception ex)
+            {
+                Assert.Fail($"Case {i} threw {ex.GetType().Name}: {Convert.ToHexString(body.ToArray())}");
+            }
+        }
+
+        // The pieces do assemble into the real thing, so this is not twenty thousand kinds of noise.
+        Assert.NotEqual(0, challenges);
     }
 
     [Fact]
@@ -478,6 +538,10 @@ public sealed class WebhookReceiverTests
     [InlineData("""{"other":[{"type":"verification"}],"type":"nope"}""", false)]
     [InlineData("""{"data":1}""", false)]
     [InlineData("{}", false)]
+
+    // An escape is another spelling of the same text, not a way past the comparison.
+    [InlineData("""{"\u0074ype":"\u0076erification"}""", true)]
+    [InlineData("""{"\ud800":1,"type":"verification"}""", false)]
     public void ChallengeDetectionIsStructural(string body, bool expected)
     {
         // Checked as JSON rather than by substring, so a notification that merely contains the

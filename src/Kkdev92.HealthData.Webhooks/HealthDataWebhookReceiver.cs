@@ -365,9 +365,8 @@ public sealed class HealthDataWebhookReceiver
                 }
 
                 // Past a nested object or array in one step; a primitive is already behind us.
-                // TrySkip rather than Skip: Skip throws InvalidOperationException on a partial
-                // buffer, and the only exception this method catches is JsonException. False here
-                // means "not a challenge", which sends the body down the path that fails closed.
+                // TrySkip rather than Skip, which throws on a partial buffer. False here means
+                // "not a challenge", which sends the body down the path that fails closed.
                 if (!reader.TrySkip())
                 {
                     return false;
@@ -376,8 +375,10 @@ public sealed class HealthDataWebhookReceiver
 
             return false;
         }
-        catch (JsonException)
+        catch (Exception ex) when (ex is JsonException or InvalidOperationException)
         {
+            // Not JSON. Or JSON whose text is not text: an escape for half of a surrogate pair is
+            // well formed, so the reader accepts it, and comparing the string is what throws.
             return false;
         }
     }

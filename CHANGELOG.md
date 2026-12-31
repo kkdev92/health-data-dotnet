@@ -40,6 +40,10 @@ Dates are UTC, taken from when the packages went to nuget.org.
   Only the request that tried to fetch the keyset was refused; the ones arriving in the following
   minute, before the next attempt is allowed, were still verified against the expired keys, so during
   a long outage nearly all of them were. They now throw as the first one does.
+- **Webhooks**: a body with a malformed escape in a property name or in its `type` is answered like
+  any other that is not a challenge. `IsVerificationChallenge` threw `InvalidOperationException` on
+  it, before the credential or the signature had been looked at, so anyone who could reach the
+  endpoint could make it answer `500`.
 
 ## [0.15.0-alpha] - 2026-12-18
 
