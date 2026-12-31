@@ -36,6 +36,10 @@ Dates are UTC, taken from when the packages went to nuget.org.
   `projects/p/subscribers/s/subscriptions/..` sent the delete to the subscriber. `Parse` and the
   builders now throw `FormatException`, `TryParse` returns `false`, and `UriTemplate.Expand` throws
   `ArgumentException`. Dots anywhere else in an id are unaffected.
+- **Webhooks**: keys that have gone unconfirmed past the stale limit are refused for every request.
+  Only the request that tried to fetch the keyset was refused; the ones arriving in the following
+  minute, before the next attempt is allowed, were still verified against the expired keys, so during
+  a long outage nearly all of them were. They now throw as the first one does.
 
 ## [0.15.0-alpha] - 2026-12-18
 

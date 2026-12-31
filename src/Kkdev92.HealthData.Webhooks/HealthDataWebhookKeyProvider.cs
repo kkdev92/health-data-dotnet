@@ -63,6 +63,12 @@ public sealed class HealthDataWebhookKeyProvider : IDisposable
     /// <summary>Only ever touched under the gate.</summary>
     private DateTimeOffset _lastAttemptAt;
 
+    /// <summary>
+    /// What the last attempt came back with, when that was not a keyset. Only ever touched under
+    /// the gate.
+    /// </summary>
+    private Exception? _lastFailure;
+
     /// <summary>Creates a provider.</summary>
     /// <param name="httpClient">Used to fetch the keyset.</param>
     /// <param name="keysetUri">Override the keyset location. Defaults to Google's published URL.</param>
@@ -198,11 +204,24 @@ public sealed class HealthDataWebhookKeyProvider : IDisposable
                 // forged-key-id flood, arriving through the ordinary path instead.
                 if (now - _lastAttemptAt < _minimumRefreshInterval)
                 {
+                    // The throttle decides whether to ask again, and nothing else. Keys the last
+                    // attempt could not confirm are no better for it having been recent, so past
+                    // the stale limit every caller is refused, not only the one that asked.
+                    if (_lastAttemptAt > current.FetchedAt && now - current.FetchedAt >= _maximumStaleAge)
+                    {
+                        throw new HttpRequestException(
+                            $"The webhook keys were last confirmed at {current.FetchedAt:O}, which is longer ago than "
+                            + $"{_maximumStaleAge}. {_keysetUri.Describe()} was tried within the last "
+                            + $"{_minimumRefreshInterval} and gave no keyset.",
+                            _lastFailure);
+                    }
+
                     return current.Keys;
                 }
             }
 
             _lastAttemptAt = now;
+            _lastFailure = null;
 
             try
             {
@@ -225,6 +244,8 @@ public sealed class HealthDataWebhookKeyProvider : IDisposable
                 // cancelled asked for the work to stop, and handing it stale keys instead would
                 // be answering a different question. Only the transport giving up — which arrives
                 // as the same exception type with the caller's token untouched — falls back.
+                _lastFailure = ex;
+
                 if (current is null || now - current.FetchedAt >= _maximumStaleAge)
                 {
                     throw;
