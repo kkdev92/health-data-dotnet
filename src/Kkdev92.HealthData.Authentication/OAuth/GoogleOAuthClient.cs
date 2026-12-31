@@ -118,7 +118,14 @@ public sealed class GoogleOAuthClient(HttpClient httpClient, GoogleOAuthOptions 
         var query = string.Join('&', parameters.Select(p =>
             $"{Uri.EscapeDataString(p.Key)}={Uri.EscapeDataString(p.Value)}"));
 
-        return new Uri($"{_options.AuthorizationEndpoint}?{query}");
+        // The endpoint may come with a query, which RFC 6749 section 3.1 requires to be kept, and may
+        // not have a fragment, which is what GetLeftPart leaves out.
+        var endpoint = _options.AuthorizationEndpoint.GetLeftPart(UriPartial.Query);
+        var separator = !endpoint.Contains('?', StringComparison.Ordinal) ? "?"
+            : endpoint[^1] is '?' or '&' ? string.Empty
+            : "&";
+
+        return new Uri($"{endpoint}{separator}{query}");
     }
 
     /// <summary>Exchanges an authorization code for tokens.</summary>

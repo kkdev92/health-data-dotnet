@@ -15,7 +15,8 @@ public sealed class GoogleOAuthOptions
     /// </summary>
     /// <remarks>
     /// Must be HTTPS, or loopback. The user is sent here, and over plaintext the page asking them
-    /// to approve access is one anybody on the path can replace.
+    /// to approve access is one anybody on the path can replace. A query on it is kept, and the
+    /// parameters of the request are added after it.
     /// </remarks>
     public Uri AuthorizationEndpoint
     {
