@@ -17,6 +17,13 @@ Dates are UTC, taken from when the packages went to nuget.org.
 
 ## [Unreleased]
 
+## [0.15.1-alpha] - 2027-01-01
+
+Generated from Google Health API `v4`, Discovery revision `20261216`, as 0.15.0-alpha was. The
+public API is the same, and no dependency of the shipped packages moves. Two values that were
+accepted are refused now: an id of `.` or `..` in a resource name, and a `MaxErrorResponseBytes`
+of zero or less.
+
 ### Fixed
 
 - A failing response always surfaces as `HealthDataApiException` with its status, whatever its body
@@ -754,7 +761,8 @@ First public build. Generated from Google Health API `v4`, Discovery revision `2
   reported as a bare status with the RFC 6749 reason discarded, which made the seven-day refresh
   expiry indistinguishable from a malformed request. Both were invisible to fixtures.
 
-[Unreleased]: https://github.com/kkdev92/health-data-dotnet/compare/v0.15.0-alpha...HEAD
+[Unreleased]: https://github.com/kkdev92/health-data-dotnet/compare/v0.15.1-alpha...HEAD
+[0.15.1-alpha]: https://github.com/kkdev92/health-data-dotnet/releases/tag/v0.15.1-alpha
 [0.15.0-alpha]: https://github.com/kkdev92/health-data-dotnet/releases/tag/v0.15.0-alpha
 [0.14.0-alpha]: https://github.com/kkdev92/health-data-dotnet/releases/tag/v0.14.0-alpha
 [0.13.0-alpha]: https://github.com/kkdev92/health-data-dotnet/releases/tag/v0.13.0-alpha
